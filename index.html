@@ -55,7 +55,6 @@ p{text-align:center;margin:.5em 0}
 /* とうひょうの 内訳（だれが いれたか） */
 .vts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;font-size:.8rem;font-weight:400;margin-top:2px}
 .vts .dot{width:10px;height:10px;margin-right:3px}
-.vr{text-align:right}
 /* 投票の ボタン: 左に 票数、その みぎに 入れた人を 大きい カッコで くくる */
 .vline{display:flex;align-items:center;justify-content:flex-start;margin-top:4px;text-align:left}
 .vc{flex-shrink:0;font-size:.9rem;font-weight:700}
@@ -64,8 +63,8 @@ p{text-align:center;margin:.5em 0}
 .vbr{border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:12px;padding:2px 6px;margin-left:4px}
 .vt{white-space:nowrap;font-size:.75rem}
 .vbr .vt{flex-basis:100%;white-space:normal;text-align:left}
-.vn{flex-shrink:0;white-space:nowrap}
-.vr .vts{justify-content:flex-end}
+.vn{flex:1 1 auto;min-width:0} /* ながい 名前だけ 2行に おりかえす */
+.row .vline{margin-top:0;margin-left:8px;flex:0 0 58%} /* 票数の いちを たてに そろえる */
 @media (prefers-reduced-motion:reduce){body{transition:none}}
 </style>
 </head>
@@ -247,7 +246,7 @@ function voteTurn(){
 }
 function tally(){
  const e=Object.entries(S.votes).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]);
- const bars=e.map(([k,v])=>`<div class="row"><span class="vn">${pn(k)}</span><span class="vr"><b>${v}ひょう</b><span class="vts">${voters(k)}</span></span></div>`).join("");
+ const bars=e.map(([k,v])=>`<div class="row"><span class="vn">${pn(k)}</span><span class="vline"><span class="vc">${v}ひょう</span><span class="vts vbr">${voters(k)}</span></span></div>`).join("");
  S.bars=bars;const top=e.filter(x=>x[1]===e[0][1]).map(x=>x[0]);
  if(top.length===1)return result(top[0]);
  if(S.cands){S.top=top;return render(`<div class="big">🎲</div><h1>また おなじ ひょう！</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
