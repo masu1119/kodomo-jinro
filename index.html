@@ -58,7 +58,9 @@ p{text-align:center;margin:.5em 0}
 <body>
 <div id="app"></div>
 <script>
-const COLORS=[["あか","#e74c3c"],["あお","#3b82f6"],["きいろ","#f1c40f"],["みどり","#27ae60"],["オレンジ","#f39c12"],["むらさき","#9b59b6"],["ちゃいろ","#8d6e63"],["ピンク","#ff7eb6"],["みずいろ","#4dd0e1"]];
+const COLORS=[["あか","#e74c3c"],["あお","#3b82f6"],["きいろ","#f1c40f"],["みどり","#27ae60"],["むらさき","#9b59b6"],["オレンジ","#f39c12"],["ちゃいろ","#8d6e63"],["ピンク","#ff7eb6"],["みずいろ","#4dd0e1"]];
+// さいしょに いれておく なまえ（5人目までは 色に あわせた 苗字。6人目からは 空欄で、みんなが じぶんで いれる）
+const DEF_NAMES=["あかし","あおみね","きせ","みどりま","むらさきばら"];
 const ROLES={
 liar:{n:"じんろうオオカミ",e:"🐺",d:"よるにひとりを、たべるよ。ひるは、むらびとの ふりをして、うまくごまかしてね。"},
 owl:{n:"うらないフクロウ",e:"🦉",d:"はじめに、じんろうじゃない人を ひとり おしえてもらえるよ。よるには ひとりを えらんで、じんろうか どうか しらべられるよ。",x:{fox:"（キツネは じんろうじゃないので「じんろうじゃない」と でるよ）"}},
@@ -71,22 +73,23 @@ const app=document.getElementById("app");
 const S={n:5,names:[],roles:[],out:[],nt:false};
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dot=i=>`<span class="dot" style="background:${COLORS[i][1]}"></span>`;
-const pn=i=>dot(i)+esc(S.names[i]);
+const nm=i=>S.names[i]||COLORS[i][0]; // 空欄の ときは 色の 名前で よぶ
+const pn=i=>dot(i)+esc(nm(i));
 const alive=()=>[...Array(S.n).keys()].filter(i=>!S.out[i]);
 function render(h,night,keep){if(!keep)S.pos=1-(S.pos||0);app.className="p"+S.pos;app.style.minHeight="";S.nt=!!night;document.body.classList.toggle("night",S.nt);app.innerHTML=h;window.scrollTo(0,0)}
 function winner(){const a=alive(),l=a.filter(i=>S.roles[i]==="liar").length;if(!l)return"rabbit";if(l>=a.length-l)return"liar";return null}
-function readNames(){app.querySelectorAll("input[data-i]").forEach(e=>{S.names[+e.dataset.i]=e.value.trim()||COLORS[+e.dataset.i][0]})}
+function readNames(){app.querySelectorAll("input[data-i]").forEach(e=>{S.names[+e.dataset.i]=e.value.trim()})}
 function handover(i,msg,cb,night){S.cb=cb;render(`<div class="big">📱</div><h2>${pn(i)} に わたしてね</h2><p class="sub">${msg}</p><button class="btn" data-a="go">わたされたよ！</button>`,night)}
 function choose(i,head,cands,ok,night,lab){S.ch={i,head,cands,ok,sel:null,night,lab};drawChoose()}
 function chooseHtml(head,cands,lab,sel){return `${head}<div class="grid">${cands.map(j=>`<button class="pl${sel===j?" on":""}" data-a="sel" data-v="${j}">${lab?lab(j):pn(j)}</button>`).join("")}</div><button class="btn" data-a="ok" ${sel==null?"disabled":""}>${lab?"ここにする":"この人にする"}</button>`}
 function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.sel),c.night,keep);if(c.night)setTall(S.tallC)}
 
 function setup(){
- while(S.names.length<COLORS.length)S.names.push(COLORS[S.names.length][0]);
+ while(S.names.length<COLORS.length)S.names.push(DEF_NAMES[S.names.length]||"");
  render(`<div class="big">🌲🐺🦉🐶🐰🌲</div><h1>こどもじんろう</h1><p class="subt">じんろうを 見つけだせ</p>
  <p class="sub">森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！</p>
  <div class="card"><div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
- ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
+ ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
  <button class="btn" data-a="start">はじめる</button>`);
 }
 function startGame(){
