@@ -268,18 +268,21 @@ function tally(){
  render(`<div class="big">⚖️</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>この 人たちの 中から、のこりの 人で<br>けっせん とうひょうを するよ。</p><button class="btn" data-a="runoff">けっせん とうひょうへ</button>`);
 }
 function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">🌲</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${pn(w)} は 森を はなれることに なったよ。</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
-// とうひょうの あと: 「おそろしい よるが…」→「やってきます。」(よるへ) か「やってきません。」(むらびとの かち → けっかへ)
-// じんろうの かちが きまった ときは、「けっか はっぴょう！」を 出して けっかへ
+// とうひょうの あと: 「おそろしい よるが…」→ つぎの 画面で どうなるかが わかる（さいしょの 画面だけでは だれにも わからない）
+//  ゲームが つづく : 「やってきます。」→ よるへ
+//  むらびとの かち : 「やってきません。」→ けっかへ
+//  じんろうの かち : 「やってきます。」→「というより…」→「もう ずっと よる です。」→ けっかへ
 function suspense(){
  clearTimeout(S.annT);
- if(winner()==="liar"){render(`<div class="announce"><div class="big">🥁</div><h1>けっか<br>はっぴょう！</h1></div>`);S.annT=setTimeout(end,2500);return}
- render(`<div class="announce"><div class="big">🌙</div><h1>おそろしい<br>よるが…</h1></div>`);
- S.annT=setTimeout(()=>{
-  const w=winner();
-  if(!w)render(`<div class="announce"><div class="big">🐺</div><h1>やってきます。</h1></div>`,true);
-  else render(`<div class="announce"><div class="big">☀️</div><h1>やってきません。</h1></div>`);
-  S.annT=setTimeout(()=>w?end():night(),2000);
- },2000)}
+ const w=winner(),A=(e,t)=>`<div class="announce"><div class="big">${e}</div><h1>${t}</h1></div>`;
+ const steps=[()=>render(A("🌙","おそろしい<br>よるが…"))];
+ if(w==="rabbit")steps.push(()=>render(A("☀️","やってきません。")));
+ else{
+  steps.push(()=>render(A("🐺","やってきます。"),true));
+  if(w==="liar")steps.push(()=>render(A("","というより…"),true),()=>render(A("🌑","もう ずっと<br>よる です。"),true));
+ }
+ steps.push(()=>w?end():night());
+ let k=0;const next=()=>{steps[k++]();if(k<steps.length)S.annT=setTimeout(next,2000)};next()}
 function end(){
  const w=winner(),L=w==="liar",F=S.roles.includes("fox");
  render(`<div class="big">${L?(F?"🐺🦊":"🐺"):"🎉"}</div><h1>${L?(F?"じんろうと キツネの かち！":"じんろうの かち！"):"むらびとチームの かち！"}</h1>
