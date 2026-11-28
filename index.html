@@ -232,8 +232,10 @@ function discuss(){
 }
 // とうひょうの じゅんばん: すわっている 名前の じゅん（さいごの 人の つぎは さいしょの 人）。
 // はじまりは、さいごに いなくなった人の つぎの 人から。まだ だれも いなくなって いなければ ランダム。
+// はじまりの いちは 本投票の ときに 1回だけ きめて、けっせん とうひょうでも おなじ いちを つかう。
+function voteStart(){S.vstart=S.lastOut!=null?(S.lastOut+1)%S.n:Math.floor(Math.random()*S.n)}
 function voteOrder(list){
- const n=S.n,st=S.lastOut!=null?(S.lastOut+1)%n:Math.floor(Math.random()*n);
+ const n=S.n,st=S.vstart;
  return list.slice().sort((a,b)=>(a-st+n)%n-(b-st+n)%n)}
 // だれが いれたか（いれた人の 色の まると 名前）
 const voters=k=>S.ballots.filter(b=>b.t===k).map(b=>`<span class="vt">${pn(b.f)}</span>`).join("");
@@ -283,7 +285,7 @@ const act={
  ok:()=>{if(S.ch.sel!==null)S.ch.ok(S.ch.sel)},
  done:()=>{S.qi++;nextTurn()},
  afterMorning:()=>{if(winner())return end();S.day++;dayIntro()},
- vote:()=>{clearInterval(S.tm);S.cands=null;S.vq=voteOrder(alive());S.vi=0;S.votes={};S.ballots=[];voteTurn()},
+ vote:()=>{clearInterval(S.tm);S.cands=null;voteStart();S.vq=voteOrder(alive());S.vi=0;S.votes={};S.ballots=[];voteTurn()},
  result:()=>tally(),
  runoff:()=>{S.cands=S.tied.slice();S.vq=alive().filter(i=>!S.tied.includes(i));if(!S.vq.length)S.vq=alive();S.vq=voteOrder(S.vq);S.vi=0;S.votes={};S.ballots=[];voteTurn()},
  spin:()=>{const t=S.top,L=60,seq=[];for(let k=0;k<=L+1;k++){let x;do{x=t[Math.floor(Math.random()*t.length)]}while(t.length>1&&k>0&&x===seq[k-1]);seq.push(x)}
