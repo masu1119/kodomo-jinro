@@ -192,7 +192,9 @@ function itemLog(i){
 function dawn(){render(`<div class="big">🌙</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさに なっても いいかな？</p><button class="btn" data-a="morning">あさを むかえる</button>`,true)}
 function morning(){
  const{kill,guard}=S.acts;let msg;
- if(kill===guard||kill===undefined)msg="ゆうべは、だれも たべられなかったよ。";
+ // だれも たべられないのは、きしイヌが まもったときだけ なので、そう つたえる（だれを まもったかは いわない）
+ if(kill===undefined)msg="ゆうべは、だれも たべられなかったよ。";
+ else if(kill===guard)msg="🐶 ゆうべは きしイヌが まもったので、<br>だれも たべられなかったよ！";
  else{S.out[kill]=true;S.why[kill]="n";msg=`${pn(kill)} が たべられちゃった…`}
  render(`<div class="big">☀️</div><h1>あさになったよ</h1><p>${msg}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
 }
