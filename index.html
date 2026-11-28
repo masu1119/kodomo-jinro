@@ -65,6 +65,7 @@ p{text-align:center;margin:.5em 0}
 .vbr .vt{flex-basis:100%;white-space:normal;text-align:left}
 .vn{flex:1 1 auto;min-width:0} /* ながい 名前だけ 2行に おりかえす */
 /* じぶんの カード: ほかの人と おなじ 形だけど、ひかえめな 色で 小さく、ふちは 点線で、えらべない（色の まるは そのまま） */
+.pl.self.item{width:auto;max-width:90%;display:table;font-size:.95rem;padding:8px 14px}
 .pl.self{display:block;text-align:center;width:calc(50% - 5px);margin:4px auto 0;box-sizing:border-box;transform:scale(.88);opacity:.75;background:var(--bg);color:var(--sub);border-style:dashed;cursor:default;pointer-events:none}
 .row .vline{margin-top:0;margin-left:8px;flex:0 0 58%} /* 票数の いちを たてに そろえる */
 /* けっか はっぴょう: 画面の まんなかに 大きく、ふわっと 大きく なって でる */
@@ -155,7 +156,9 @@ function nightView(i,wpx,wbx){
 function resultHtml(i,j,it,preview){
  const role=S.roles[i],rb=role==="rabbit"||role==="fox"||role==="medium",f=rb?PLACES[j]:null;
  // クロネコは、さがす画面は ウサギと おなじ。れいばいの けっかは さいごの 画面で 見せる
- const res=rb?`<p class="res">${f[0]} ${f[1]}で<br><b>${it}</b> を 見つけたよ！</p>${role==="medium"?mediumInfo(preview):""}`:role==="owl"?`<p class="res">${pn(j)} は…<br><b>${S.roles[j]==="liar"?"🐺 じんろうだ！":"✨ じんろうじゃないよ"}</b></p>`:`<p class="res">えらんだよ！</p>`;
+ // クロネコは れいばいの けっかが 主役。たんけんの けっかは 投票の「じぶんの カード」と おなじ ひかえめな カードに する
+ const res=role==="medium"?`<div class="pl self item">${f[0]} ${f[1]}で <b>${it}</b> を 見つけたよ</div>${mediumInfo(preview)}`
+  :rb?`<p class="res">${f[0]} ${f[1]}で<br><b>${it}</b> を 見つけたよ！</p>`:role==="owl"?`<p class="res">${pn(j)} は…<br><b>${S.roles[j]==="liar"?"🐺 じんろうだ！":"✨ じんろうじゃないよ"}</b></p>`:`<p class="res">えらんだよ！</p>`;
  return `<h2>${pn(i)}</h2>${res}<button class="btn" data-a="done">かくして つぎの人へ</button>`}
 function turn(i){
  const v=nightView(i);
