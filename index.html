@@ -64,6 +64,9 @@ p{text-align:center;margin:.5em 0}
 .vt{white-space:nowrap;font-size:.75rem}
 .vbr .vt{flex-basis:100%;white-space:normal;text-align:left}
 .vn{flex:1 1 auto;min-width:0} /* ながい 名前だけ 2行に おりかえす */
+.vself{justify-content:center;margin:0 0 6px}
+.vline.vself .vts{flex:0 1 auto;flex-direction:column}
+.vself .vbr .vt{flex-basis:auto}
 .row .vline{margin-top:0;margin-left:8px;flex:0 0 58%} /* 票数の いちを たてに そろえる */
 @media (prefers-reduced-motion:reduce){body{transition:none}}
 </style>
@@ -239,7 +242,9 @@ const voters=k=>S.ballots.filter(b=>b.t===k).map(b=>`<span class="vt">${pn(b.f)}
 function voteTurn(){
  if(S.vi>=S.vq.length)return render(`<div class="big">🗳️</div><h1>とうひょう おわり！</h1><p>みんなで がめんを 見てね。<br>じゅんびは いいかな？</p><button class="btn" data-a="result">けっかを 見る</button>`);
  const i=S.vq[S.vi],rest=S.vq.length-S.vi-1;
- choose(i,`<div class="big">🗳️</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>`,
+ // じぶんに はいっている ひょう（じぶんには とうひょう できないので ボタンが ない。けっせんで じぶんが こうほ でない ときは ださない）
+ const mine=S.cands?"":`<p class="sub">きみに はいっている ひょう</p><div class="vline vself"><span class="vc">${S.votes[i]||0}ひょう</span>${S.votes[i]?`<span class="vts vbr">${voters(i)}</span>`:""}</div>`;
+ choose(i,`<div class="big">🗳️</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>${mine}`,
   (S.cands||alive()).filter(j=>j!==i),
   j=>{S.votes[j]=(S.votes[j]||0)+1;S.ballots.push({f:i,t:j});S.vi++;voteTurn()},
   false,j=>`${pn(j)}<span class="vline"><span class="vc">${S.votes[j]||0}ひょう</span>${S.votes[j]?`<span class="vts vbr">${voters(j)}</span>`:""}</span>`,"この人にする");
