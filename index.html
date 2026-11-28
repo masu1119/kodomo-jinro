@@ -80,9 +80,9 @@ function render(h,night,keep){if(!keep)S.pos=1-(S.pos||0);app.className="p"+S.po
 function winner(){const a=alive(),l=a.filter(i=>S.roles[i]==="liar").length;if(!l)return"rabbit";if(l>=a.length-l)return"liar";return null}
 function readNames(){app.querySelectorAll("input[data-i]").forEach(e=>{S.names[+e.dataset.i]=e.value.trim()})}
 function handover(i,msg,cb,night){S.cb=cb;render(`<div class="big">📱</div><h2>${pn(i)} に わたしてね</h2><p class="sub">${msg}</p><button class="btn" data-a="go">${pn(i)} です！</button>`,night)}
-function choose(i,head,cands,ok,night,lab){S.ch={i,head,cands,ok,sel:null,night,lab};drawChoose()}
-function chooseHtml(head,cands,lab,sel){return `${head}<div class="grid">${cands.map(j=>`<button class="pl${sel===j?" on":""}" data-a="sel" data-v="${j}">${lab?lab(j):pn(j)}</button>`).join("")}</div><button class="btn" data-a="ok" ${sel==null?"disabled":""}>${lab?"ここにする":"この人にする"}</button>`}
-function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.sel),c.night,keep);if(c.night)setTall(S.tallC)}
+function choose(i,head,cands,ok,night,lab,okText){S.ch={i,head,cands,ok,sel:null,night,lab,okText};drawChoose()}
+function chooseHtml(head,cands,lab,sel,okText){return `${head}<div class="grid">${cands.map(j=>`<button class="pl${sel===j?" on":""}" data-a="sel" data-v="${j}">${lab?lab(j):pn(j)}</button>`).join("")}</div><button class="btn" data-a="ok" ${sel==null?"disabled":""}>${okText||(lab?"ここにする":"この人にする")}</button>`}
+function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.sel,c.okText),c.night,keep);if(c.night)setTall(S.tallC)}
 
 function setup(){
  while(S.names.length<COLORS.length)S.names.push(DEF_NAMES[S.names.length]||"");
@@ -98,7 +98,7 @@ function startGame(){
  // 5人は 🐺🦉🐶🦊🐰（キツネで じんろうがわが つよく なるぶん、イヌで むらびとがわも つよく する）
  const r=["liar","owl"];if(S.n>=8)r.push("liar");r.push("dog");if((S.n>=5&&S.n<=7)||S.n>=9)r.push("fox");if(S.n>=8)r.push("medium");while(r.length<S.n)r.push("rabbit");
  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
- S.roles=r;S.out=[];S.why=[];S.day=1;S.lastGuard=null;const oi=r.indexOf("owl"),c=[...Array(S.n).keys()].filter(i=>i!==oi&&r[i]!=="liar");S.hint=c[Math.floor(Math.random()*c.length)];S.owlLog=[{d:0,j:S.hint,w:false}];S.medLog=[];S.voted=null;S.items={};reveal(0);
+ S.roles=r;S.out=[];S.why=[];S.day=1;S.lastGuard=null;S.lastOut=null;const oi=r.indexOf("owl"),c=[...Array(S.n).keys()].filter(i=>i!==oi&&r[i]!=="liar");S.hint=c[Math.floor(Math.random()*c.length)];S.owlLog=[{d:0,j:S.hint,w:false}];S.medLog=[];S.voted=null;S.items={};reveal(0);
 }
 function reveal(k){
  if(k>=S.n)return dayIntro();
@@ -195,7 +195,7 @@ function morning(){
  // だれも たべられないのは、きしイヌが まもったときだけ なので、そう つたえる（だれを まもったかは いわない）
  if(kill===undefined)msg="ゆうべは、だれも たべられなかったよ。";
  else if(kill===guard)msg="🐶 ゆうべは きしイヌが まもったので、<br>だれも たべられなかったよ！";
- else{S.out[kill]=true;S.why[kill]="n";msg=`${pn(kill)} が たべられちゃった…`}
+ else{S.out[kill]=true;S.why[kill]="n";S.lastOut=kill;msg=`${pn(kill)} が たべられちゃった…`}
  render(`<div class="big">☀️</div><h1>あさになったよ</h1><p>${msg}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
 }
 function roster(){
@@ -215,21 +215,33 @@ function discuss(){
  S.tm=setInterval(()=>{t--;const e=document.getElementById("tm");if(!e){clearInterval(S.tm);return}
   e.textContent=t>0?Math.floor(t/60)+":"+String(t%60).padStart(2,"0"):"じかんだよ！";if(t<=0)clearInterval(S.tm)},1000);
 }
+// とうひょうの じゅんばん: すわっている 名前の じゅん（さいごの 人の つぎは さいしょの 人）。
+// はじまりは、さいごに いなくなった人の つぎの 人から。まだ だれも いなくなって いなければ ランダム。
+function voteOrder(list){
+ const n=S.n,st=S.lastOut!=null?(S.lastOut+1)%n:Math.floor(Math.random()*n);
+ return list.slice().sort((a,b)=>(a-st+n)%n-(b-st+n)%n)}
+// だれが だれに いれたか（いれた人の 色の まる）
+const voters=k=>S.ballots.filter(b=>b.t===k).map(b=>dot(b.f)).join("");
+// スマホは テーブルに おいたまま、ひとりずつ じゅんばんに とうひょう（だれが だれに いれたかは みんなに 見える）
 function voteTurn(){
  if(S.vi>=S.vq.length)return render(`<div class="big">🗳️</div><h1>とうひょう おわり！</h1><p>みんなで がめんを 見てね。<br>じゅんびは いいかな？</p><button class="btn" data-a="result">けっかを 見る</button>`);
- const i=S.vq[S.vi];
- handover(i,"とうひょうの じかんだよ",()=>choose(i,`<div class="big">🗳️</div><h2>${pn(i)}</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p>`,(S.cands||alive()).filter(j=>j!==i),j=>{S.votes[j]=(S.votes[j]||0)+1;S.vi++;voteTurn()}));
+ const i=S.vq[S.vi],rest=S.vq.length-S.vi-1;
+ const log=S.ballots.length?`<p class="sub">これまでの とうひょう</p><div class="chips">${S.ballots.map(b=>`<span class="chip">${pn(b.f)} → ${pn(b.t)}</span>`).join("")}</div>`:"";
+ choose(i,`<div class="big">🗳️</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>${log}`,
+  (S.cands||alive()).filter(j=>j!==i),
+  j=>{S.votes[j]=(S.votes[j]||0)+1;S.ballots.push({f:i,t:j});S.vi++;voteTurn()},
+  false,j=>`${pn(j)}<br><small>${S.votes[j]||0}ひょう ${voters(j)}</small>`,"この人にする");
 }
 function tally(){
  const e=Object.entries(S.votes).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]);
- const bars=e.map(([k,v])=>`<div class="row"><span>${pn(k)}</span><b>${v}ひょう</b></div>`).join("");
+ const bars=e.map(([k,v])=>`<div class="row"><span>${pn(k)}</span><span><b>${v}ひょう</b> ${voters(k)}</span></div>`).join("");
  S.bars=bars;const top=e.filter(x=>x[1]===e[0][1]).map(x=>x[0]);
  if(top.length===1)return result(top[0]);
  if(S.cands){S.top=top;return render(`<div class="big">🎲</div><h1>また おなじ ひょう！</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
  render(`<div class="big">⚖️</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>この 人たちの 中から、のこりの 人で<br>けっせん とうひょうを するよ。</p><button class="btn" data-a="runoff">けっせん とうひょうへ</button>`);
 }
-function result(w,nb){S.out[w]=true;S.why[w]="v";S.voted={d:S.day,j:w};render(`<div class="big">🌲</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${pn(w)} は 森を はなれることに なったよ。</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
+function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">🌲</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${pn(w)} は 森を はなれることに なったよ。</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
 function end(){
  const w=winner(),L=w==="liar",F=S.roles.includes("fox");
  render(`<div class="big">${L?(F?"🐺🦊":"🐺"):"🎉"}</div><h1>${L?(F?"じんろうと キツネの かち！":"じんろうの かち！"):"むらびとチームの かち！"}</h1>
@@ -253,9 +265,9 @@ const act={
  ok:()=>{if(S.ch.sel!==null)S.ch.ok(S.ch.sel)},
  done:()=>{S.qi++;nextTurn()},
  afterMorning:()=>{if(winner())return end();S.day++;dayIntro()},
- vote:()=>{clearInterval(S.tm);S.cands=null;S.vq=alive();S.vi=0;S.votes={};voteTurn()},
+ vote:()=>{clearInterval(S.tm);S.cands=null;S.vq=voteOrder(alive());S.vi=0;S.votes={};S.ballots=[];voteTurn()},
  result:()=>tally(),
- runoff:()=>{S.cands=S.tied.slice();S.vq=alive().filter(i=>!S.tied.includes(i));if(!S.vq.length)S.vq=alive();S.vi=0;S.votes={};voteTurn()},
+ runoff:()=>{S.cands=S.tied.slice();S.vq=alive().filter(i=>!S.tied.includes(i));if(!S.vq.length)S.vq=alive();S.vq=voteOrder(S.vq);S.vi=0;S.votes={};S.ballots=[];voteTurn()},
  spin:()=>{const t=S.top,L=60,seq=[];for(let k=0;k<=L+1;k++){let x;do{x=t[Math.floor(Math.random()*t.length)]}while(t.length>1&&k>0&&x===seq[k-1]);seq.push(x)}
   const w=seq[L];render(`<div class="big">🎲</div><h1>ルーレット</h1><div class="slot"><div class="strip" id="st">${seq.map(x=>`<div class="it">${pn(x)}</div>`).join("")}</div><div class="band"></div><div class="fade"></div></div>`);
   const st=document.getElementById("st");void st.offsetHeight;st.style.transition="transform 8s cubic-bezier(.15,.7,.1,1)";st.style.transform=`translateY(${-(L-1)*60}px)`;
