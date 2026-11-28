@@ -268,15 +268,16 @@ function tally(){
  render(`<div class="big">⚖️</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>この 人たちの 中から、のこりの 人で<br>けっせん とうひょうを するよ。</p><button class="btn" data-a="runoff">けっせん とうひょうへ</button>`);
 }
 function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">🌲</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${pn(w)} は 森を はなれることに なったよ。</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
-// とうひょうの あと: 「おそろしい よるが…」→「やってきます。」(よるへ) か「やってきません。」(けっちゃく → けっかへ)
+// とうひょうの あと: 「おそろしい よるが…」→「やってきます。」(よるへ) か「やってきません。」(むらびとの かち → けっかへ)
+// じんろうの かちが きまった ときは、「けっか はっぴょう！」を 出して けっかへ
 function suspense(){
  clearTimeout(S.annT);
+ if(winner()==="liar"){render(`<div class="announce"><div class="big">🥁</div><h1>けっか<br>はっぴょう！</h1></div>`);S.annT=setTimeout(end,2500);return}
  render(`<div class="announce"><div class="big">🌙</div><h1>おそろしい<br>よるが…</h1></div>`);
  S.annT=setTimeout(()=>{
   const w=winner();
   if(!w)render(`<div class="announce"><div class="big">🐺</div><h1>やってきます。</h1></div>`,true);
-  else if(w==="rabbit")render(`<div class="announce"><div class="big">☀️</div><h1>やってきません。</h1></div>`);
-  else render(`<div class="announce"><div class="big">🐺</div><h1>もう よるを<br>まつ ひつようは<br>ない…</h1></div>`,true);
+  else render(`<div class="announce"><div class="big">☀️</div><h1>やってきません。</h1></div>`);
   S.annT=setTimeout(()=>w?end():night(),2000);
  },2000)}
 function end(){
