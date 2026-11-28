@@ -56,6 +56,14 @@ p{text-align:center;margin:.5em 0}
 .vts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;font-size:.8rem;font-weight:400;margin-top:2px}
 .vts .dot{width:10px;height:10px;margin-right:3px}
 .vr{text-align:right}
+/* 投票の ボタン: 左に 票数、その みぎに 入れた人を 大きい カッコで くくる */
+.vline{display:flex;align-items:center;justify-content:flex-start;margin-top:4px;text-align:left}
+.vc{flex-shrink:0;font-size:.9rem;font-weight:700}
+.vline .vts{justify-content:flex-start;margin-top:0;flex:1;min-width:0;gap:0 6px}
+/* 大きい カッコ（ ）: 名前の まとまりの 左右に まるい 線を ひく（なん人 ならんでも ぜんぶを つつむ） */
+.vbr{border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:12px;padding:2px 6px;margin-left:4px}
+.vt{white-space:nowrap;font-size:.75rem}
+.vbr .vt{flex-basis:100%;white-space:normal;text-align:left}
 .vn{flex-shrink:0;white-space:nowrap}
 .vr .vts{justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){body{transition:none}}
@@ -235,7 +243,7 @@ function voteTurn(){
  choose(i,`<div class="big">🗳️</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>`,
   (S.cands||alive()).filter(j=>j!==i),
   j=>{S.votes[j]=(S.votes[j]||0)+1;S.ballots.push({f:i,t:j});S.vi++;voteTurn()},
-  false,j=>`${pn(j)}<br><small>${S.votes[j]||0}ひょう</small>${S.votes[j]?`<span class="vts">${voters(j)}</span>`:""}`,"この人にする");
+  false,j=>`${pn(j)}<span class="vline"><span class="vc">${S.votes[j]||0}ひょう</span>${S.votes[j]?`<span class="vts vbr">${voters(j)}</span>`:""}</span>`,"この人にする");
 }
 function tally(){
  const e=Object.entries(S.votes).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]);
