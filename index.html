@@ -73,8 +73,10 @@ p{text-align:center;margin:.5em 0}
 .announce h1{font-size:2.8rem;line-height:1.3;margin:.2em 0}
 .announce .big{font-size:4.5rem}
 .announce .nar{font-size:1.4rem;font-weight:700;margin:.4em 0}
+.announce.calm{animation:rise 1.4s ease-out both}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){body{transition:none}.announce{animation:none}}
+@media (prefers-reduced-motion:reduce){body{transition:none}.announce,.announce.calm{animation:none}}
 </style>
 </head>
 <body>
@@ -252,8 +254,8 @@ const voters=k=>S.ballots.filter(b=>b.t===k).map(b=>`<span class="vt">${pn(b.f)}
 const voteLabel=j=>`${pn(j)}<span class="vline"><span class="vc">${S.votes[j]||0}ひょう</span>${S.votes[j]?`<span class="vts vbr">${voters(j)}</span>`:""}</span>`;
 // スマホは テーブルに おいたまま、ひとりずつ じゅんばんに とうひょう（だれが だれに いれたかは みんなに 見える）
 function voteTurn(){
- // さいごの 人が えらんだら、大きく「けっか はっぴょう！」を 見せて、すこし まってから 自動で けっかへ
- if(S.vi>=S.vq.length){render(`<div class="announce"><div class="big">🥁</div><h1>けっか<br>はっぴょう！</h1></div>`);clearTimeout(S.annT);S.annT=setTimeout(tally,2500);return}
+ // さいごの 人が えらんだら、しっとりと「しゅうけい ちゅう…」を 見せて、すこし まってから 自動で けっかへ
+ if(S.vi>=S.vq.length){render(`<div class="announce calm"><div class="big">⏳</div><h1>しゅうけい<br>ちゅう…</h1></div>`);clearTimeout(S.annT);S.annT=setTimeout(tally,2500);return}
  const i=S.vq[S.vi],rest=S.vq.length-S.vi-1;
  // じぶんに はいっている ひょう（じぶんには とうひょう できないので ボタンが ない。けっせんで じぶんが こうほ でない ときは ださない）
  const mine=S.cands?"":`<div class="pl self" aria-disabled="true">${voteLabel(i)}</div>`;
