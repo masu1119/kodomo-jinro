@@ -75,8 +75,10 @@ p{text-align:center;margin:.5em 0}
 .announce .nar{font-size:1.4rem;font-weight:700;margin:.4em 0}
 .announce.calm{animation:rise 1.4s ease-out both}
 @keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.timer.up{animation:beat 1.3s ease-in-out 2;color:#e74c3c}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){body{transition:none}.announce,.announce.calm{animation:none}}
+@media (prefers-reduced-motion:reduce){body{transition:none}.announce,.announce.calm,.timer.up{animation:none}}
 </style>
 </head>
 <body>
@@ -239,7 +241,8 @@ function discuss(){
  <div class="timer" id="tm">3:00</div><button class="btn" data-a="vote">とうひょうへ</button>`);
  clearInterval(S.tm);
  S.tm=setInterval(()=>{t--;const e=document.getElementById("tm");if(!e){clearInterval(S.tm);return}
-  e.textContent=t>0?Math.floor(t/60)+":"+String(t%60).padStart(2,"0"):"じかんだよ！";if(t<=0)clearInterval(S.tm)},1000);
+  if(t>0){e.textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");return}
+  clearInterval(S.tm);e.textContent="じかんです";e.classList.add("up");S.annT=setTimeout(act.vote,2600)},1000);
 }
 // とうひょうの じゅんばん: すわっている 名前の じゅん（さいごの 人の つぎは さいしょの 人）。
 // はじまりは、さいごに いなくなった人の つぎの 人から。まだ だれも いなくなって いなければ ランダム。
@@ -314,7 +317,7 @@ const act={
  ok:()=>{if(S.ch.sel!==null)S.ch.ok(S.ch.sel)},
  done:()=>{S.qi++;nextTurn()},
  afterMorning:()=>{if(winner())return end();S.day++;dayIntro()},
- vote:()=>{clearInterval(S.tm);S.cands=null;voteStart();S.vq=voteOrder(alive());S.vi=0;S.votes={};S.ballots=[];voteTurn()},
+ vote:()=>{clearInterval(S.tm);clearTimeout(S.annT);S.cands=null;voteStart();S.vq=voteOrder(alive());S.vi=0;S.votes={};S.ballots=[];voteTurn()},
  result:()=>tally(),
  runoff:()=>{S.cands=S.tied.slice();S.vq=alive().filter(i=>!S.tied.includes(i));if(!S.vq.length)S.vq=alive();S.vq=voteOrder(S.vq);S.vi=0;S.votes={};S.ballots=[];voteTurn()},
  spin:()=>{const t=S.top,L=60,seq=[];for(let k=0;k<=L+1;k++){let x;do{x=t[Math.floor(Math.random()*t.length)]}while(t.length>1&&k>0&&x===seq[k-1]);seq.push(x)}
