@@ -126,6 +126,8 @@ const ICON=(()=>{
  return r=>{const m=S.mode==="easy"?"easy":"normal",at=ST[m](r,COL[m][r]);
   return `<svg class="ic" viewBox="0 0 100 100" aria-hidden="true">${P[r].map(([k,el])=>at[k]?el.replace(/^<(\w+) /,`<$1 ${at[k]} `):"").join("")}</svg>`}})();
 const ic=r=>ICON(r);
+// かんたんモードでは「たべる」を つかわず、おにごっこの「つかまえる」に する
+const eat=t=>S.mode!=="easy"?t:t.replace(/が たべられちゃった/g,"が じんろうに つかまっちゃった").replace(/たべられ/g,"つかまら").replace(/たべる/g,"つかまえる");
 // ものの絵（SVG）。どうぶつと おなじく、かんたん＝ステッカー / ふつう＝フラット
 // [色, 図形, 種類] 種類: o=ぬり（かんたんでは ふちどり） f=ぬりだけ l=線
 const SYM=(()=>{
@@ -170,7 +172,7 @@ function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.
 
 function setup(){
  while(S.names.length<COLORS.length)S.names.push(DEF_NAMES[S.names.length]||"");
- render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">じんろうを 見つけだせ</p>
+ render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ"}</p>
  <p class="sub">森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
  ${roleChips(recRoles())}
@@ -210,7 +212,7 @@ function nightView(i,wpx,wbx){
  const role=S.roles[i];
  // ウサギ・キツネ・クロネコは 森を たんけん（タップの かいすうを そろえて、しょうたいが ばれないように）
  const ex="もりを たんけん！<br>いく ばしょを えらんでね";
- const msg={liar:"たべる人を えらんでね",owl:"しらべる人を えらんでね",dog:"まもる人を えらんでね",rabbit:ex,fox:ex,medium:ex}[role];
+ const msg=eat({liar:"たべる人を えらんでね",owl:"しらべる人を えらんでね",dog:"まもる人を えらんでね",rabbit:ex,fox:ex,medium:ex}[role]);
  // イヌは じぶんと、まえの よるに まもった人を えらべない
  const lg=role==="dog"&&S.lastGuard!=null&&!S.out[S.lastGuard]?S.lastGuard:null;
  // じんろうは なかまの じんろうを えらべない
@@ -288,7 +290,7 @@ function morning(){
  if(kill===undefined)msg="ゆうべは、だれも たべられなかったよ。";
  else if(kill===guard)msg=ic("dog")+" ゆうべは まもりイヌの おかげで、<br>だれも たべられなかったよ！";
  else{S.out[kill]=true;S.why[kill]="n";S.lastOut=kill;msg=`${pn(kill)} が たべられちゃった…`}
- render(`<div class="big">${SYM("sun")}</div><h1>あさになったよ</h1><p>${msg}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
+ render(`<div class="big">${SYM("sun")}</div><h1>あさになったよ</h1><p>${eat(msg)}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
 }
 function roster(){
  const w={n:0,v:0};
@@ -349,6 +351,7 @@ function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:
 function suspense(){
  clearTimeout(S.annT);
  const w=winner(),A=(e,t)=>`<div class="announce"><div class="big">${e}</div><h1>${t}</h1></div>`;
+ if(S.mode==="easy")return suspenseEasy(w,A);
  const who=S.voted?`${pn(S.voted.j)} が<br>いなくなった 森に、`:"";
  const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${who}</p><h1>おそろしい<br>よるは…</h1></div>`)];
  if(w==="rabbit")steps.push(()=>render(A(SYM("sun"),"やってこない。")));
@@ -357,6 +360,19 @@ function suspense(){
   if(w==="liar")steps.push(()=>render(A("","それどころか…"),true),()=>render(A(ic("liar"),"この 森は、<br>じんろうの<br>ものに なった。"),true));
  }
  steps.push(()=>w?end():night());
+ let k=0;const next=()=>{steps[k++]();if(k<steps.length)S.annT=setTimeout(next,2000)};next()}
+// かんたんモード: じんろうは 1ぴき だけ なので ためずに、1まいごとに けっかを 言いきる。はなしかける 言い方で
+//  1まいめ:「◯◯ が 森を はなれたよ。じんろうは まだ いるかな…？」
+//  ゲームが つづく :「まだ じんろうが いるよ！」→ よるへ
+//  むらびとの かち :「もう じんろうは いないよ！」→ けっかへ
+//  じんろうの かち :「この 森は、じんろうの ものに なっちゃった…」→ けっかへ
+function suspenseEasy(w,A){
+ const who=S.voted?`${pn(S.voted.j)} が<br>森を はなれたよ。`:"";
+ const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${who}</p><h1>じんろうは<br>まだ いるかな…？</h1></div>`),
+  w==="rabbit"?()=>render(A(SYM("sun"),"もう じんろうは<br>いないよ！"))
+  :w==="liar"?()=>render(`<div class="announce"><div class="big">${ic("liar")}</div><p class="nar">じんろうが まだ いるのに、<br>のこりは ${alive().length}人だけ…</p><h1>この 森は、<br>じんろうの<br>ものに<br>なっちゃった…</h1></div>`,true)
+  :()=>render(A(ic("liar"),"まだ じんろうが<br>いるよ！"),true),
+  ()=>w?end():night()];
  let k=0;const next=()=>{steps[k++]();if(k<steps.length)S.annT=setTimeout(next,2000)};next()}
 function end(){
  const w=winner(),L=w==="liar",F=S.roles.includes("fox");
@@ -375,7 +391,7 @@ const act={
  start:startGame,top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
  peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${SYM("spark")} じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
-  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${r.d}${x}</p>${h}<button class="btn" data-a="hide">かくして つぎの人へ</button>`)},
+  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(r.d)}${x}</p>${h}<button class="btn" data-a="hide">かくして つぎの人へ</button>`)},
  hide:()=>reveal(S.k+1),
  turn:nextTurn,
  sel:v=>{S.ch.sel=+v;drawChoose(true)},
