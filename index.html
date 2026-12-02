@@ -322,8 +322,9 @@ function voteTurn(){
  // さいごの 人が えらんだら、しっとりと「しゅうけい ちゅう…」を 見せて、すこし まってから 自動で けっかへ
  if(S.vi>=S.vq.length){render(`<div class="announce calm"><div class="big">${SYM("sand")}</div><h1>しゅうけい<br>ちゅう…</h1></div>`);clearTimeout(S.annT);S.annT=setTimeout(tally,2500);return}
  const i=S.vq[S.vi],rest=S.vq.length-S.vi-1;
- // じぶんに はいっている ひょう（じぶんには とうひょう できないので ボタンが ない。けっせんで じぶんが こうほ でない ときは ださない）
- const mine=S.cands?"":`<div class="pl self" aria-disabled="true">${voteLabel(i)}</div>`;
+ // じぶんに はいっている ひょう（じぶんには とうひょう できないので ボタンが ない）
+ // けっせんでは、じぶんが こうほの ときだけ だす（ぜんいんが おなじ ひょうだと、こうほも とうひょう する）
+ const mine=S.cands&&!S.cands.includes(i)?"":`<div class="pl self" aria-disabled="true">${voteLabel(i)}</div>`;
  choose(i,`<div class="big">${SYM("vote")}</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>${mine}`,
   (S.cands||alive()).filter(j=>j!==i),
   j=>{S.votes[j]=(S.votes[j]||0)+1;S.ballots.push({f:i,t:j});S.vi++;voteTurn()},
