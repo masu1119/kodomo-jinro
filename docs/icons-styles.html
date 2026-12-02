@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アイコンのテイスト比べ</title>
+<style>
+body{margin:0;padding:16px;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;background:#dff3d4;color:#26382a}
+h1{font-size:1.3rem;text-align:center;margin:4px 0 12px}
+.sec{background:#fffdf5;border:2px solid #b9d9ac;border-radius:16px;padding:10px 10px 12px;margin-bottom:14px}
+.sec h2{font-size:1.05rem;margin:0 0 2px}
+.sec p{font-size:.8rem;color:#566b59;margin:0 0 8px}
+.row{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;justify-items:center}
+.row svg{width:100%;max-width:56px;aspect-ratio:1}
+.night{background:#1a1c3e;border-radius:12px;padding:6px 4px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:3px;background:#e6f4dd;border:1px solid #b9d9ac;border-radius:999px;padding:2px 8px 2px 3px;font-size:.75rem}
+.chip svg{width:20px;height:20px}
+</style>
+</head>
+<body>
+<h1>アイコンのテイスト比べ</h1>
+<div id="out"></div>
+<script>
+// どうぶつごとの パーツ。k: 種類(スタイルごとに 色や線を かえる)
+const ROLES=[["liar","じんろうオオカミ"],["fox","うらぎりキツネ"],["owl","うらないフクロウ"],["dog","きしイヌ"],["medium","れいばいクロネコ"],["rabbit","むらびとウサギ"]];
+const HEAD=["body",'<circle cx="50" cy="58" r="32"/>'];
+const EYES=[["eye",'<circle cx="38" cy="56" r="4.5"/>'],["eye",'<circle cx="62" cy="56" r="4.5"/>'],["glint",'<circle cx="39.5" cy="54.5" r="1.5"/>'],["glint",'<circle cx="63.5" cy="54.5" r="1.5"/>']];
+const CHEEKS=[["cheek",'<ellipse cx="29" cy="68" rx="5" ry="3"/>'],["cheek",'<ellipse cx="71" cy="68" rx="5" ry="3"/>']];
+const A={
+ liar:[["body",'<polygon points="20,44 27,6 48,30"/>'],["body",'<polygon points="80,44 73,6 52,30"/>'],HEAD,
+  ["inner",'<polygon points="27,36 30,16 41,30"/>'],["inner",'<polygon points="73,36 70,16 59,30"/>'],["light",'<ellipse cx="50" cy="73" rx="16" ry="12"/>'],
+  ...CHEEKS,...EYES,["line",'<path d="M30 46 L44 51 M70 46 L56 51"/>'],["nose",'<ellipse cx="50" cy="67" rx="5.5" ry="3.8"/>'],["line",'<path d="M50 70 V74 M44 76 Q50 80 56 76"/>']],
+ fox:[["body",'<polygon points="18,46 22,8 46,30"/>'],["body",'<polygon points="82,46 78,8 54,30"/>'],HEAD,
+  ["light",'<polygon points="25,38 26,18 39,30"/>'],["light",'<polygon points="75,38 74,18 61,30"/>'],["light",'<path d="M19 62 Q36 58 50 82 Q64 58 81 62 Q78 88 50 90 Q22 88 19 62 Z"/>'],
+  ...CHEEKS,...EYES,["nose",'<ellipse cx="50" cy="73" rx="4.5" ry="3.2"/>']],
+ owl:[["body",'<polygon points="22,42 20,12 42,30"/>'],["body",'<polygon points="78,42 80,12 58,30"/>'],HEAD,
+  ["light",'<circle cx="37" cy="56" r="13"/>'],["light",'<circle cx="63" cy="56" r="13"/>'],...CHEEKS,
+  ["eye",'<circle cx="37" cy="56" r="6"/>'],["eye",'<circle cx="63" cy="56" r="6"/>'],["glint",'<circle cx="39" cy="54" r="2"/>'],["glint",'<circle cx="65" cy="54" r="2"/>'],
+  ["accent",'<polygon points="45,65 55,65 50,75"/>']],
+ dog:[HEAD,["body2",'<ellipse cx="21" cy="50" rx="10" ry="21" transform="rotate(22 21 50)"/>'],["body2",'<ellipse cx="79" cy="50" rx="10" ry="21" transform="rotate(-22 79 50)"/>'],
+  ["light",'<ellipse cx="50" cy="73" rx="15" ry="11"/>'],...CHEEKS,...EYES,["nose",'<ellipse cx="50" cy="67" rx="6" ry="4.5"/>'],["line",'<path d="M50 71 V75 M44 77 Q50 81 56 77"/>']],
+ medium:[["body",'<polygon points="20,44 25,10 46,30"/>'],["body",'<polygon points="80,44 75,10 54,30"/>'],HEAD,
+  ["inner",'<polygon points="27,37 28,20 39,30"/>'],["inner",'<polygon points="73,37 72,20 61,30"/>'],...CHEEKS,
+  ["eye",'<ellipse cx="38" cy="56" rx="6.5" ry="7"/>'],["eye",'<ellipse cx="62" cy="56" rx="6.5" ry="7"/>'],
+  ["pupil",'<ellipse cx="38" cy="56" rx="2.2" ry="5.5"/>'],["pupil",'<ellipse cx="62" cy="56" rx="2.2" ry="5.5"/>'],
+  ["inner",'<polygon points="46,66 54,66 50,70.5"/>'],["whisk",'<path d="M44 74 Q47 77 50 73 Q53 77 56 74 M20 66 H33 M21 72 L33 70 M80 66 H67 M79 72 L67 70"/>']],
+ rabbit:[["body",'<ellipse cx="37" cy="22" rx="8.5" ry="21"/>'],["body",'<ellipse cx="63" cy="22" rx="8.5" ry="21"/>'],HEAD,
+  ["inner",'<ellipse cx="37" cy="22" rx="4" ry="15"/>'],["inner",'<ellipse cx="63" cy="22" rx="4" ry="15"/>'],...CHEEKS,...EYES,
+  ["inner",'<ellipse cx="50" cy="66" rx="4" ry="3"/>'],["line",'<path d="M50 69 V72 M45 74 Q47.5 77 50 72 Q52.5 77 55 74"/>']]
+};
+// 色(あかるい / ひかえめ)
+const PAL={
+ bright:{liar:["#8b95a5","#e6e9ef","#c9cfd9"],fox:["#ef8a3a","#fff6ec"],owl:["#9a6b45","#f3e3c8"],dog:["#e9c49a","#fff5e8","","#8b5a3c"],medium:["#34324a","","#e89bb0"],rabbit:["#f6f2ec","","#f6b8c8"]},
+ muted:{liar:["#6f7b8c","#d3d8df","#a9b1bd"],fox:["#c9703a","#efe3d4"],owl:["#7d5a3e","#e2cfb0"],dog:["#cfae88","#f1e6d8","","#6e4a33"],medium:["#2e2d3c","","#c98a9b"],rabbit:["#e8e1d6","","#dca3b1"]}
+};
+const INK="#3b2f2a";
+// スタイル: (どうぶつ, 種類) → 属性。null は かかない
+const STYLES=[
+ {id:"A",name:"A. まるい ステッカー(さっきの見本)",note:"太いふちどり・あかるい色・ほっぺ。かわいく、子ども向けらしい",
+  f:(a,k,p)=>({body:`fill="${p[0]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"`,body2:`fill="${p[3]}" stroke="${INK}" stroke-width="3"`,light:`fill="${p[1]}"`,inner:`fill="${p[2]}"`,
+   cheek:`fill="#ff8a9a" opacity=".55"`,eye:`fill="${a==="medium"?"#f4d35e":"#2b2420"}"`,pupil:`fill="#1a1820"`,glint:`fill="#fff"`,nose:`fill="#2b2420"`,accent:`fill="#f2a33a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"`,
+   line:`fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"`,whisk:`fill="none" stroke="#c9c6dc" stroke-width="1.8" stroke-linecap="round"`})[k],pal:"bright"},
+ {id:"B",name:"B. せんがき",note:"線だけで かく。すっきり、絵本の さしえ ふう。色がないぶん、形で 見分ける",
+  f:(a,k,p)=>({body:`fill="#fffdf5" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"`,body2:`fill="#fffdf5" stroke="${INK}" stroke-width="3.2"`,light:`fill="none" stroke="${INK}" stroke-width="1.6"`,inner:`fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`,
+   eye:`fill="${INK}"`,pupil:`fill="#fffdf5"`,nose:`fill="${INK}"`,accent:`fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"`,
+   line:`fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"`,whisk:`fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"`})[k],pal:"bright"},
+ {id:"C",name:"C. フラット(森の色)",note:"ふちどり なし・すこし くすんだ 色。おちついて 大人っぽい。ふつうモードの ふんいきに あう",
+  f:(a,k,p)=>({body:`fill="${p[0]}"`,body2:`fill="${p[3]}"`,light:`fill="${p[1]}"`,inner:`fill="${p[2]}"`,eye:`fill="${a==="medium"?"#e3c25a":"#2a2520"}"`,pupil:`fill="#15141c"`,nose:`fill="#2a2520"`,accent:`fill="#d9903a"`,
+   line:`fill="none" stroke="#2a2520" stroke-width="2.4" stroke-linecap="round" opacity=".75"`,whisk:`fill="none" stroke="#8f8ca6" stroke-width="1.6" stroke-linecap="round"`})[k],pal:"muted"},
+ {id:"D",name:"D. かげえ",note:"まっくろな かげに 目だけ ひかる。こわくて ミステリアス。だれが じんろうか わからない かんじ",
+  f:(a,k,p)=>({body:`fill="#22243a"`,body2:`fill="#22243a"`,eye:`fill="${a==="liar"?"#ffb02e":a==="medium"?"#f4d35e":"#fff6d5"}"`,accent:a==="owl"?`fill="#3a3d5c"`:null})[k],pal:"muted",glow:true}
+];
+const icon=(st,a)=>{const p=PAL[st.pal][a];let s="";
+ for(const[k,el]of A[a]){const at=st.f(a,k,p);if(!at)continue;
+  // かげえ: 目の まわりに うすい ひかりの わ
+  if(st.glow&&k==="eye"){const x=el.match(/cx="([\d.]+)"/)[1],y=el.match(/cy="([\d.]+)"/)[1];s+=`<circle cx="${x}" cy="${y}" r="10" fill="${a==="liar"?"#ffb02e":a==="medium"?"#f4d35e":"#fff6d5"}" opacity=".22"/>`}
+  s+=el.replace(/^<(\w+) /,`<$1 ${at} `)}
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="${a}">${s}</svg>`};
+out.innerHTML=STYLES.map(st=>`<div class="sec"><h2>${st.name}</h2><p>${st.note}</p>
+ <div class="row">${ROLES.map(([a])=>icon(st,a)).join("")}</div>
+ <div class="row night">${ROLES.map(([a])=>icon(st,a)).join("")}</div>
+ <div class="chips">${ROLES.map(([a,n])=>`<span class="chip">${icon(st,a)}${n}</span>`).join("")}</div></div>`).join("");
+</script>
+</body>
+</html>
