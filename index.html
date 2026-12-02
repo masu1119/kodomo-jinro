@@ -26,6 +26,7 @@ p{text-align:center;margin:.5em 0}
 .big{font-size:3.6rem;text-align:center;line-height:1.2;margin-top:.4em}
 .ic{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none} /* どうぶつの アイコン（もじと おなじ くらいの 大きさ） */
 .big .ic{width:1em;height:1em;vertical-align:-.12em}
+.ttl{font-size:min(3.6rem,14.5vw);white-space:nowrap} /* タイトルの 6つは 1行に おさめる */
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin:14px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
@@ -142,7 +143,7 @@ function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.
 
 function setup(){
  while(S.names.length<COLORS.length)S.names.push(DEF_NAMES[S.names.length]||"");
- render(`<div class="big">🌲${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}🌲</div><h1>こどもじんろう</h1><p class="subt">じんろうを 見つけだせ</p>
+ render(`<div class="big ttl">🌲${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}🌲</div><h1>こどもじんろう</h1><p class="subt">じんろうを 見つけだせ</p>
  <p class="sub">森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
  ${roleChips(recRoles())}
