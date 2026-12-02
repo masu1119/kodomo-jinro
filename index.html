@@ -288,7 +288,7 @@ function owlLog(){
 function itemLog(i){
  const a=S.items&&S.items[i];if(!a||!a.length)return"";
  return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
-function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさに なっても いいかな？</p><button class="btn" data-a="morning">あさを むかえる</button>`,true)}
+function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>${EZ("あさに なっても いいかな？","あさが くるよ。")}</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
 function morning(){
  const{kill,guard}=S.acts;let msg;
  // だれも たべられないのは、まもりイヌが まもったときだけ なので、そう つたえる（だれを まもったかは いわない）
@@ -383,7 +383,7 @@ function suspenseEasy(w,A){
 function end(){
  const w=winner(),L=w==="liar",F=S.roles.includes("fox");
  render(`<div class="big">${L?(F?ic("liar")+ic("fox"):ic("liar")):SYM("party")}</div><h1>${L?(F?"じんろうと キツネの かち！":"じんろうの かち！"):"むらびとチームの かち！"}</h1>
- <p>${L?"じんろうが みんなを だましきったよ…":"じんろうを みつけたよ！"}</p>
+ <p>${L?EZ("じんろうが みんなを だましきったよ…","じんろうが さいごまで ばれなかったよ…"):"じんろうを みつけたよ！"}</p>
  ${F?`<p class="sub">${L?ic("fox")+" キツネも じんろうの みかたとして かちだよ！":ic("fox")+" キツネは じんろうの みかただったので まけだよ"}</p>`:""}
  <div class="card">${[...Array(S.n).keys()].map(i=>`<div class="row"><span>${pn(i)}</span><span>${ic(S.roles[i])} ${ROLES[S.roles[i]].n}</span></div>`).join("")}</div>
  <button class="btn" data-a="again">もういちど（おなじメンバー）</button><button class="btn sub" data-a="top">さいしょに もどる</button>`);
