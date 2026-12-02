@@ -370,7 +370,7 @@ function suspenseEasy(w,A){
  const who=S.voted?`${pn(S.voted.j)} が<br>森を はなれたよ。`:"";
  const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${who}</p><h1>じんろうは<br>まだ いるかな…？</h1></div>`),
   w==="rabbit"?()=>render(A(SYM("sun"),"もう じんろうは<br>いないよ！"))
-  :w==="liar"?()=>render(`<div class="announce"><div class="big">${ic("liar")}</div><p class="nar">じんろうが まだ いるのに、<br>のこりは ${alive().length}人だけ…</p><h1>この 森は、<br>じんろうの<br>ものに<br>なっちゃった…</h1></div>`,true)
+  :w==="liar"?()=>render(`<div class="announce"><div class="big">${ic("liar")}</div><h1>この 森は、<br>じんろうの<br>ものに<br>なっちゃった…</h1></div>`,true)
   :()=>render(A(ic("liar"),"まだ じんろうが<br>いるよ！"),true),
   ()=>w?end():night()];
  let k=0;const next=()=>{steps[k++]();if(k<steps.length)S.annT=setTimeout(next,2000)};next()}
