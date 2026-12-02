@@ -125,7 +125,33 @@ const ICON=(()=>{
  return r=>{const m=S.mode==="easy"?"easy":"normal",at=ST[m](r,COL[m][r]);
   return `<svg class="ic" viewBox="0 0 100 100" aria-hidden="true">${P[r].map(([k,el])=>at[k]?el.replace(/^<(\w+) /,`<$1 ${at[k]} `):"").join("")}</svg>`}})();
 const ic=r=>ICON(r);
-const PLACES=[["🌳","大きな木",["どんぐり","きれいな はっぱ","ふわふわの はね"]],["🌊","川",["ツルツルの 石","小さな さかな","キラキラの 水"]],["🌿","草のなか",["よつばの クローバー","てんとうむし","あまい きのみ"]],["🌸","花ばたけ",["きれいな 花","ちょうちょ","あまい みつ"]]];
+// ものの絵（SVG）。どうぶつと おなじく、かんたん＝ステッカー / ふつう＝フラット
+// [色, 図形, 種類] 種類: o=ぬり（かんたんでは ふちどり） f=ぬりだけ l=線
+const SYM=(()=>{
+ const T={
+  tree:[["br",'<rect x="43" y="72" width="14" height="20" rx="2"/>',"o"],["g",'<polygon points="50,40 14,80 86,80"/>',"o"],["g",'<polygon points="50,24 20,60 80,60"/>',"o"],["g",'<polygon points="50,8 27,40 73,40"/>',"o"]],
+  moon:[["y",'<path d="M60 12 A38 38 0 1 0 88 66 A30 30 0 0 1 60 12 Z"/>',"o"],["y2",'<path d="M80 20 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5Z"/>',"f"]],
+  sun:[["o",'<path d="M50 8 V20 M50 80 V92 M8 50 H20 M80 50 H92 M20 20 L28 28 M72 72 L80 80 M80 20 L72 28 M28 72 L20 80"/>',"l"],["y",'<circle cx="50" cy="50" r="24"/>',"o"]],
+  dark:[["dk",'<circle cx="50" cy="50" r="36"/>',"o"],["dk2",'<circle cx="38" cy="40" r="7"/>',"f"],["dk2",'<circle cx="60" cy="62" r="9"/>',"f"],["dk2",'<circle cx="63" cy="34" r="4"/>',"f"]],
+  phone:[["dk",'<rect x="27" y="8" width="46" height="84" rx="9"/>',"o"],["bl2",'<rect x="33" y="18" width="34" height="58" rx="3"/>',"f"],["gy",'<circle cx="50" cy="84" r="3.5"/>',"f"]],
+  shh:[["bl2",'<circle cx="50" cy="50" r="38"/>',"o"],["k",'<path d="M22 46 Q50 70 78 46"/>',"l"],["k",'<path d="M32 56 L26 66 M44 61 L42 72 M56 61 L58 72 M68 56 L74 66"/>',"l"]],
+  talk:[["w2",'<path d="M38 14 H84 a8 8 0 0 1 8 8 V50 a8 8 0 0 1 -8 8 H80 L84 68 L70 58 H38 a8 8 0 0 1 -8 -8 V22 a8 8 0 0 1 8 -8Z"/>',"o"],["w",'<path d="M16 38 H58 a8 8 0 0 1 8 8 V72 a8 8 0 0 1 -8 8 H32 L18 90 L22 80 H16 a8 8 0 0 1 -8 -8 V46 a8 8 0 0 1 8 -8Z"/>',"o"],["k",'<circle cx="24" cy="59" r="3.5"/><circle cx="37" cy="59" r="3.5"/><circle cx="50" cy="59" r="3.5"/>',"f"]],
+  vote:[["w",'<rect x="33" y="10" width="34" height="44" rx="3" transform="rotate(-6 50 32)"/>',"o"],["gy",'<path d="M40 22 H58 M40 30 H58 M40 38 H52" transform="rotate(-6 50 32)"/>',"l"],["o",'<rect x="14" y="48" width="72" height="42" rx="5"/>',"o"],["o2",'<rect x="30" y="54" width="40" height="6" rx="3"/>',"f"]],
+  sand:[["bl2",'<path d="M28 18 H72 Q72 42 54 50 Q72 58 72 82 H28 Q28 58 46 50 Q28 42 28 18Z"/>',"o"],["y",'<path d="M36 30 H64 Q60 42 50 47 Q40 42 36 30Z"/>',"f"],["y",'<path d="M50 60 Q36 68 34 80 H66 Q64 68 50 60Z"/>',"f"],["br",'<rect x="20" y="8" width="60" height="10" rx="4"/>',"o"],["br",'<rect x="20" y="82" width="60" height="10" rx="4"/>',"o"]],
+  scale:[["br",'<path d="M50 18 V82 M20 26 H80 M22 26 L12 56 M22 26 L32 56 M78 26 L68 56 M78 26 L88 56"/>',"l"],["y",'<path d="M8 56 H36 A14 12 0 0 1 8 56Z"/>',"o"],["y",'<path d="M64 56 H92 A14 12 0 0 1 64 56Z"/>',"o"],["br",'<rect x="32" y="80" width="36" height="10" rx="4"/>',"o"],["y",'<circle cx="50" cy="18" r="6"/>',"o"]],
+  dice:[["w",'<rect x="14" y="14" width="72" height="72" rx="16"/>',"o"],["r",'<circle cx="32" cy="32" r="7"/><circle cx="68" cy="32" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="32" cy="68" r="7"/><circle cx="68" cy="68" r="7"/>',"f"]],
+  party:[["y",'<polygon points="14,88 34,34 66,66"/>',"o"],["r",'<path d="M24 62 L40 76 M29 48 L52 70"/>',"l"],["pk",'<path d="M46 38 Q50 20 66 18"/>',"l"],["bl",'<path d="M62 50 Q76 40 90 48"/>',"l"],["g",'<rect x="72" y="22" width="8" height="8" rx="2" transform="rotate(20 76 26)"/>',"f"],["r",'<circle cx="84" cy="64" r="4"/>',"f"],["bl",'<circle cx="52" cy="10" r="3.5"/>',"f"],["pu",'<rect x="80" y="34" width="6" height="6" rx="1.5" transform="rotate(-25 83 37)"/>',"f"]],
+  spark:[["y",'<path d="M44 12 Q49 44 80 50 Q49 56 44 88 Q39 56 8 50 Q39 44 44 12Z"/>',"o"],["y",'<path d="M78 10 Q80 22 92 24 Q80 26 78 38 Q76 26 64 24 Q76 22 78 10Z"/>',"o"]],
+  bigtree:[["br",'<rect x="42" y="60" width="16" height="32" rx="3"/>',"o"],["g",'<circle cx="30" cy="50" r="20"/><circle cx="70" cy="50" r="20"/><circle cx="50" cy="32" r="24"/><circle cx="50" cy="56" r="20"/>',"o"],["g",'<circle cx="30" cy="50" r="17"/><circle cx="70" cy="50" r="17"/><circle cx="50" cy="32" r="21"/><circle cx="50" cy="56" r="17"/>',"f"]],
+  river:[["bl",'<path d="M8 50 Q20 38 32 50 T56 50 T80 50 T92 46 V86 a6 6 0 0 1 -6 6 H14 a6 6 0 0 1 -6 -6Z"/>',"o"],["bl2",'<path d="M16 68 Q24 62 32 68 T48 68 M56 78 Q64 72 72 78 T88 78"/>',"l"]],
+  grass:[["g2",'<path d="M50 92 Q48 50 56 10"/>',"l"],["g",'<ellipse cx="36" cy="66" rx="16" ry="7" transform="rotate(-30 36 66)"/>',"o"],["g",'<ellipse cx="66" cy="54" rx="16" ry="7" transform="rotate(30 66 54)"/>',"o"],["g",'<ellipse cx="38" cy="38" rx="14" ry="6" transform="rotate(-35 38 38)"/>',"o"],["g",'<ellipse cx="68" cy="26" rx="13" ry="6" transform="rotate(35 68 26)"/>',"o"]],
+  flower:[["pk",[0,72,144,216,288].map(a=>`<ellipse cx="50" cy="28" rx="15" ry="20" transform="rotate(${a} 50 50)"/>`).join(""),"o"],["y",'<circle cx="50" cy="50" r="10"/>',"o"]]};
+ const PAL={easy:{g:"#5cb85c",g2:"#3d8b40",br:"#a0673e",y:"#ffd23f",y2:"#ffe680",o:"#f39c34",o2:"#7a4a20",dk:"#3a3d5c",dk2:"#4f5378",bl:"#4aa3e8",bl2:"#bfe3fb",w:"#ffffff",w2:"#e8f4ff",k:"#3b2f2a",gy:"#9aa3ad",r:"#e74c3c",pk:"#ff8fb8",pu:"#9b59b6"},
+  normal:{g:"#4f8a5b",g2:"#3a6b45",br:"#7d5a3e",y:"#e8c25a",y2:"#f0d98a",o:"#c9803a",o2:"#5e3d22",dk:"#2e3048",dk2:"#3e4160",bl:"#4f86b3",bl2:"#c8dcea",w:"#f4efe6",w2:"#dde7ee",k:"#2a2520",gy:"#8f979f",r:"#b9524a",pk:"#d98aa6",pu:"#8a6a9e"}};
+ return id=>{const m=S.mode==="easy"?"easy":"normal",p=PAL[m];
+  return `<svg class="ic" viewBox="0 0 100 100" aria-hidden="true">${T[id].map(([c,el,t])=>`<g ${t==="l"?`fill="none" stroke="${p[c]}" stroke-width="${m==="easy"?5:4.5}" stroke-linecap="round" stroke-linejoin="round"`
+   :t==="o"&&m==="easy"?`fill="${p[c]}" stroke="#3b2f2a" stroke-width="3" stroke-linejoin="round"`:`fill="${p[c]}"`}>${el}</g>`).join("")}</svg>`}})();
+const PLACES=[["bigtree","大きな木",["どんぐり","きれいな はっぱ","ふわふわの はね"]],["river","川",["ツルツルの 石","小さな さかな","キラキラの 水"]],["grass","草のなか",["よつばの クローバー","てんとうむし","あまい きのみ"]],["flower","花ばたけ",["きれいな 花","ちょうちょ","あまい みつ"]]];
 const app=document.getElementById("app");
 const S={n:5,mode:"normal",names:[],roles:[],out:[],nt:false};
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -136,14 +162,14 @@ const alive=()=>[...Array(S.n).keys()].filter(i=>!S.out[i]);
 function render(h,night,keep){if(!keep)S.pos=1-(S.pos||0);app.className="p"+S.pos;app.style.minHeight="";S.nt=!!night;document.body.classList.toggle("night",S.nt);app.innerHTML=h;window.scrollTo(0,0)}
 function winner(){const a=alive(),l=a.filter(i=>S.roles[i]==="liar").length;if(!l)return"rabbit";if(l>=a.length-l)return"liar";return null}
 function readNames(){app.querySelectorAll("input[data-i]").forEach(e=>{S.names[+e.dataset.i]=e.value.trim()})}
-function handover(i,msg,cb,night){S.cb=cb;render(`<div class="big">📱</div><h2>${pn(i)} に わたしてね</h2><p class="sub">${msg}</p><button class="btn" data-a="go">${pn(i)} です！</button>`,night)}
+function handover(i,msg,cb,night){S.cb=cb;render(`<div class="big">${SYM("phone")}</div><h2>${pn(i)} に わたしてね</h2><p class="sub">${msg}</p><button class="btn" data-a="go">${pn(i)} です！</button>`,night)}
 function choose(i,head,cands,ok,night,lab,okText){S.ch={i,head,cands,ok,sel:null,night,lab,okText};drawChoose()}
 function chooseHtml(head,cands,lab,sel,okText){return `${head}<div class="grid">${cands.map(j=>`<button class="pl${sel===j?" on":""}" data-a="sel" data-v="${j}">${lab?lab(j):pn(j)}</button>`).join("")}</div><button class="btn" data-a="ok" ${sel==null?"disabled":""}>${okText||(lab?"ここにする":"この人にする")}</button>`}
 function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.sel,c.okText),c.night,keep);if(c.night)setTall(S.tallC)}
 
 function setup(){
  while(S.names.length<COLORS.length)S.names.push(DEF_NAMES[S.names.length]||"");
- render(`<div class="big ttl">🌲${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}🌲</div><h1>こどもじんろう</h1><p class="subt">じんろうを 見つけだせ</p>
+ render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">じんろうを 見つけだせ</p>
  <p class="sub">森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
  ${roleChips(recRoles())}
@@ -165,11 +191,11 @@ function startGame(){
 }
 function reveal(k){
  if(k>=S.n)return dayIntro();
- handover(k,"ほかの人は 見ないでね！",()=>{S.k=k;render(`<div class="big">🤫</div><h2>${pn(k)}</h2><p class="sub">じぶんの やくわりを 見るよ</p><button class="btn" data-a="peek">タップして 見る</button>`)});
+ handover(k,"ほかの人は 見ないでね！",()=>{S.k=k;render(`<div class="big">${SYM("shh")}</div><h2>${pn(k)}</h2><p class="sub">じぶんの やくわりを 見るよ</p><button class="btn" data-a="peek">タップして 見る</button>`)});
 }
 function night(){
  S.acts={};S.q=alive();S.qi=0;
- render(`<div class="big">🌙</div><h1>${S.day}日目の よる</h1><p>みんな、目を とじてね。<br>ひとりずつ スマホ（タブレット）を うけとって、じぶんの ばんに えらぼう。</p><button class="btn" data-a="turn">はじめる</button>`,true);
+ render(`<div class="big">${SYM("moon")}</div><h1>${S.day}日目の よる</h1><p>みんな、目を とじてね。<br>ひとりずつ スマホ（タブレット）を うけとって、じぶんの ばんに えらぼう。</p><button class="btn" data-a="turn">はじめる</button>`,true);
  measureNight();
 }
 function nextTurn(){
@@ -192,14 +218,14 @@ function nightView(i,wpx,wbx){
  const wp=role!=="liar"?null:wpx!==undefined?wpx:S.acts.kill!==undefined?S.acts.kill:null,wb=wbx!==undefined?wbx:S.acts.wb;
  const wn=role==="liar"?wolfMates(i)+(wp!=null?`<p class="res">なかまの ${pn(wb)} は<br><b>${pn(wp)}</b> を えらんだよ</p><p class="sub">そのままで いいなら「この人にする」。<br>ちがう人に したいなら、えらびなおしてね。<br>きみが えらんだ人に きまるよ。</p>`:""):"";
  const note=lg!=null?`<p class="sub">${pn(lg)} は きのう まもったので、きょうは まもれないよ</p>`:role==="owl"?owlLog():rb?`<p class="sub">たんけんは ゲームの かちまけには かんけい ないよ。<br>森の アイテムを あつめてみよう！</p>${itemLog(i)}`:wn;
- return {role,rb,cands,wp,head:`<div class="big">${ic(role)}</div><h2>${pn(i)}</h2><p>${msg}</p>${note}`,lab:rb?j=>PLACES[j][0]+" "+PLACES[j][1]:null}}
+ return {role,rb,cands,wp,head:`<div class="big">${ic(role)}</div><h2>${pn(i)}</h2><p>${msg}</p>${note}`,lab:rb?j=>SYM(PLACES[j][0])+" "+PLACES[j][1]:null}}
 // けっかの 画面（it: 見つけた アイテム。preview の ときは きろくを のこさない）
 function resultHtml(i,j,it,preview){
  const role=S.roles[i],rb=role==="rabbit"||role==="fox"||role==="medium",f=rb?PLACES[j]:null;
  // クロネコは、さがす画面は ウサギと おなじ。れいばいの けっかは さいごの 画面で 見せる
  // クロネコは れいばいの けっかが 主役。たんけんの けっかは 投票の「じぶんの カード」と おなじ ひかえめな カードに する
- const res=role==="medium"?`<div class="pl self item">${f[0]} ${f[1]}で <b>${it}</b> を 見つけたよ</div>${mediumInfo(preview)}`
-  :rb?`<p class="res">${f[0]} ${f[1]}で<br><b>${it}</b> を 見つけたよ！</p>`:role==="owl"?`<p class="res">${pn(j)} は…<br><b>${S.roles[j]==="liar"?ic("liar")+" じんろうだ！":"✨ じんろうじゃないよ"}</b></p>`:`<p class="res">えらんだよ！</p>`;
+ const res=role==="medium"?`<div class="pl self item">${SYM(f[0])} ${f[1]}で <b>${it}</b> を 見つけたよ</div>${mediumInfo(preview)}`
+  :rb?`<p class="res">${SYM(f[0])} ${f[1]}で<br><b>${it}</b> を 見つけたよ！</p>`:role==="owl"?`<p class="res">${pn(j)} は…<br><b>${S.roles[j]==="liar"?ic("liar")+" じんろうだ！":SYM("spark")+" じんろうじゃないよ"}</b></p>`:`<p class="res">えらんだよ！</p>`;
  return `<h2>${pn(i)}</h2>${res}<button class="btn" data-a="done">かくして つぎの人へ</button>`}
 function turn(i){
  const v=nightView(i);
@@ -243,25 +269,25 @@ function mediumInfo(preview){
  const v=S.voted;
  if(!preview&&v&&!S.medLog.some(x=>x.d===v.d))S.medLog.push({d:v.d,j:v.j,w:S.roles[v.j]==="liar"});
  const now=v&&(S.medLog.find(x=>x.d===v.d)||{d:v.d,j:v.j,w:S.roles[v.j]==="liar"}),past=S.medLog.filter(x=>x.d!==(v&&v.d));
- const res=now?`<p class="res">きょう 森を はなれた<br>${pn(now.j)} は…<br><b>${now.w?ic("liar")+" じんろうだった！":"✨ じんろうじゃなかったよ"}</b></p>`:`<p class="res">きょうは まだ だれも 森を はなれていないよ</p>`;
- const log=past.length?`<div class="card"><p class="sub">これまでに わかったこと</p>${past.map(x=>`<div class="row"><span><small class="sub">${x.d}日目に はなれた</small><br>${pn(x.j)}</span><b>${x.w?ic("liar")+" じんろう":"✨ じんろうじゃない"}</b></div>`).join("")}</div>`:"";
+ const res=now?`<p class="res">きょう 森を はなれた<br>${pn(now.j)} は…<br><b>${now.w?ic("liar")+" じんろうだった！":SYM("spark")+" じんろうじゃなかったよ"}</b></p>`:`<p class="res">きょうは まだ だれも 森を はなれていないよ</p>`;
+ const log=past.length?`<div class="card"><p class="sub">これまでに わかったこと</p>${past.map(x=>`<div class="row"><span><small class="sub">${x.d}日目に はなれた</small><br>${pn(x.j)}</span><b>${x.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`:"";
  return res+log}
 // フクロウが これまでに しらべた けっか（はじめの ヒントも ふくむ）
 function owlLog(){
  if(!S.owlLog||!S.owlLog.length)return"";
- return `<div class="card"><p class="sub">これまでに わかったこと</p>${S.owlLog.map(x=>`<div class="row"><span><small class="sub">${x.d?x.d+"日目の よる":"はじめ"}</small><br><span class="${S.out[x.j]?"gone":""}">${pn(x.j)}</span></span><b>${x.w?ic("liar")+" じんろう":"✨ じんろうじゃない"}</b></div>`).join("")}</div>`}
+ return `<div class="card"><p class="sub">これまでに わかったこと</p>${S.owlLog.map(x=>`<div class="row"><span><small class="sub">${x.d?x.d+"日目の よる":"はじめ"}</small><br><span class="${S.out[x.j]?"gone":""}">${pn(x.j)}</span></span><b>${x.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`}
 // たんけんで あつめた アイテム（その人の ぶんだけ）
 function itemLog(i){
  const a=S.items&&S.items[i];if(!a||!a.length)return"";
- return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${x.p} ${x.it}</span></div>`).join("")}</div>`}
-function dawn(){render(`<div class="big">🌙</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさに なっても いいかな？</p><button class="btn" data-a="morning">あさを むかえる</button>`,true)}
+ return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
+function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさに なっても いいかな？</p><button class="btn" data-a="morning">あさを むかえる</button>`,true)}
 function morning(){
  const{kill,guard}=S.acts;let msg;
  // だれも たべられないのは、きしイヌが まもったときだけ なので、そう つたえる（だれを まもったかは いわない）
  if(kill===undefined)msg="ゆうべは、だれも たべられなかったよ。";
  else if(kill===guard)msg=ic("dog")+" ゆうべは きしイヌが まもったので、<br>だれも たべられなかったよ！";
  else{S.out[kill]=true;S.why[kill]="n";S.lastOut=kill;msg=`${pn(kill)} が たべられちゃった…`}
- render(`<div class="big">☀️</div><h1>あさになったよ</h1><p>${msg}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
+ render(`<div class="big">${SYM("sun")}</div><h1>あさになったよ</h1><p>${msg}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
 }
 function roster(){
  const w={n:0,v:0};
@@ -269,10 +295,10 @@ function roster(){
  const ps=[...Array(S.n).keys()].map(i=>S.out[i]?`<span class="gone">${pn(i)}</span>`:`<span>${pn(i)}</span>`).join("");
  const dec=S.day>1?`<p class="res">はじめは ${S.n}人 → いまは ${alive().length}人</p><p class="sub">へった人の やくわりは ひみつだよ</p>`:"";
  return `<div class="card"><p class="sub">この ゲームの やくわり（ぜんぶで ${S.n}人）</p>${roleChips(S.roles)}<p class="sub">のこっている人</p><div class="plist">${ps}</div>${dec}</div>`}
-function dayIntro(){render(`<div class="big">☀️</div><h1>${S.day}日目の ひる</h1><p>みんなで あつまってね。</p><button class="btn" data-a="discuss">はなしあいを はじめる</button>`)}
+function dayIntro(){render(`<div class="big">${SYM("sun")}</div><h1>${S.day}日目の ひる</h1><p>みんなで あつまってね。</p><button class="btn" data-a="discuss">はなしあいを はじめる</button>`)}
 function discuss(){
  let t=180;
- render(`<div class="big">💬</div><h1>はなしあい</h1><p>だれが じんろうかな？</p>
+ render(`<div class="big">${SYM("talk")}</div><h1>はなしあい</h1><p>だれが じんろうかな？</p>
  ${roster()}
  <div class="timer" id="tm">3:00</div><button class="btn" data-a="vote">とうひょうへ</button>`);
  clearInterval(S.tm);
@@ -294,11 +320,11 @@ const voteLabel=j=>`${pn(j)}<span class="vline"><span class="vc">${S.votes[j]||0
 // スマホは テーブルに おいたまま、ひとりずつ じゅんばんに とうひょう（だれが だれに いれたかは みんなに 見える）
 function voteTurn(){
  // さいごの 人が えらんだら、しっとりと「しゅうけい ちゅう…」を 見せて、すこし まってから 自動で けっかへ
- if(S.vi>=S.vq.length){render(`<div class="announce calm"><div class="big">⏳</div><h1>しゅうけい<br>ちゅう…</h1></div>`);clearTimeout(S.annT);S.annT=setTimeout(tally,2500);return}
+ if(S.vi>=S.vq.length){render(`<div class="announce calm"><div class="big">${SYM("sand")}</div><h1>しゅうけい<br>ちゅう…</h1></div>`);clearTimeout(S.annT);S.annT=setTimeout(tally,2500);return}
  const i=S.vq[S.vi],rest=S.vq.length-S.vi-1;
  // じぶんに はいっている ひょう（じぶんには とうひょう できないので ボタンが ない。けっせんで じぶんが こうほ でない ときは ださない）
  const mine=S.cands?"":`<div class="pl self" aria-disabled="true">${voteLabel(i)}</div>`;
- choose(i,`<div class="big">🗳️</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>${mine}`,
+ choose(i,`<div class="big">${SYM("vote")}</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?"けっせん！<br>":""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>${mine}`,
   (S.cands||alive()).filter(j=>j!==i),
   j=>{S.votes[j]=(S.votes[j]||0)+1;S.ballots.push({f:i,t:j});S.vi++;voteTurn()},
   false,voteLabel,"この人にする");
@@ -308,11 +334,11 @@ function tally(){
  const bars=e.map(([k,v])=>`<div class="row"><span class="vn">${pn(k)}</span><span class="vline"><span class="vc">${v}ひょう</span><span class="vts vbr">${voters(k)}</span></span></div>`).join("");
  S.bars=bars;const top=e.filter(x=>x[1]===e[0][1]).map(x=>x[0]);
  if(top.length===1)return result(top[0]);
- if(S.cands){S.top=top;return render(`<div class="big">🎲</div><h1>また おなじ ひょう！</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
+ if(S.cands){S.top=top;return render(`<div class="big">${SYM("dice")}</div><h1>また おなじ ひょう！</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
- render(`<div class="big">⚖️</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>この 人たちの 中から、のこりの 人で<br>けっせん とうひょうを するよ。</p><button class="btn" data-a="runoff">けっせん とうひょうへ</button>`);
+ render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>この 人たちの 中から、のこりの 人で<br>けっせん とうひょうを するよ。</p><button class="btn" data-a="runoff">けっせん とうひょうへ</button>`);
 }
-function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">🌲</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${pn(w)} は 森を はなれることに なったよ。</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
+function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">${SYM("tree")}</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${pn(w)} は 森を はなれることに なったよ。</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
 // とうひょうの あと の ナレーション（ここは せつめいでは なく おはなしの 見せ場なので、言いきりの 言い方に する）
 //  1まいめは みんな おなじ:「◯◯ が いなくなった 森に、おそろしい よるは…」（ここでは つづくか おわるか だれにも わからない）
 //  ゲームが つづく : 「やってくる。」→ よるへ
@@ -322,17 +348,17 @@ function suspense(){
  clearTimeout(S.annT);
  const w=winner(),A=(e,t)=>`<div class="announce"><div class="big">${e}</div><h1>${t}</h1></div>`;
  const who=S.voted?`${pn(S.voted.j)} が<br>いなくなった 森に、`:"";
- const steps=[()=>render(`<div class="announce"><div class="big">🌙</div><p class="nar">${who}</p><h1>おそろしい<br>よるは…</h1></div>`)];
- if(w==="rabbit")steps.push(()=>render(A("☀️","やってこない。")));
+ const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${who}</p><h1>おそろしい<br>よるは…</h1></div>`)];
+ if(w==="rabbit")steps.push(()=>render(A(SYM("sun"),"やってこない。")));
  else{
   steps.push(()=>render(A(ic("liar"),"やってくる。"),true));
-  if(w==="liar")steps.push(()=>render(A("","それどころか…"),true),()=>render(A("🌑","この 森に、<br>もう あさは<br>こない。"),true));
+  if(w==="liar")steps.push(()=>render(A("","それどころか…"),true),()=>render(A(SYM("dark"),"この 森に、<br>もう あさは<br>こない。"),true));
  }
  steps.push(()=>w?end():night());
  let k=0;const next=()=>{steps[k++]();if(k<steps.length)S.annT=setTimeout(next,2000)};next()}
 function end(){
  const w=winner(),L=w==="liar",F=S.roles.includes("fox");
- render(`<div class="big">${L?(F?ic("liar")+ic("fox"):ic("liar")):"🎉"}</div><h1>${L?(F?"じんろうと キツネの かち！":"じんろうの かち！"):"むらびとチームの かち！"}</h1>
+ render(`<div class="big">${L?(F?ic("liar")+ic("fox"):ic("liar")):SYM("party")}</div><h1>${L?(F?"じんろうと キツネの かち！":"じんろうの かち！"):"むらびとチームの かち！"}</h1>
  <p>${L?"じんろうが みんなを だましきったよ…":"じんろうを みつけたよ！"}</p>
  ${F?`<p class="sub">${L?ic("fox")+" キツネも じんろうの みかたとして かちだよ！":ic("fox")+" キツネは じんろうの みかただったので まけだよ"}</p>`:""}
  <div class="card">${[...Array(S.n).keys()].map(i=>`<div class="row"><span>${pn(i)}</span><span>${ic(S.roles[i])} ${ROLES[S.roles[i]].n}</span></div>`).join("")}</div>
@@ -345,7 +371,7 @@ const act={
  mode:v=>{readNames();S.mode=v;setup()},
  dec:()=>{readNames();if(S.n>4)S.n--;setup()},
  start:startGame,top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
- peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>✨ じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
+ peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${SYM("spark")} じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
   render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${r.d}${x}</p>${h}<button class="btn" data-a="hide">かくして つぎの人へ</button>`)},
  hide:()=>reveal(S.k+1),
@@ -358,7 +384,7 @@ const act={
  result:()=>tally(),
  runoff:()=>{S.cands=S.tied.slice();S.vq=alive().filter(i=>!S.tied.includes(i));if(!S.vq.length)S.vq=alive();S.vq=voteOrder(S.vq);S.vi=0;S.votes={};S.ballots=[];voteTurn()},
  spin:()=>{const t=S.top,L=60,seq=[];for(let k=0;k<=L+1;k++){let x;do{x=t[Math.floor(Math.random()*t.length)]}while(t.length>1&&k>0&&x===seq[k-1]);seq.push(x)}
-  const w=seq[L];render(`<div class="big">🎲</div><h1>ルーレット</h1><div class="slot"><div class="strip" id="st">${seq.map(x=>`<div class="it">${pn(x)}</div>`).join("")}</div><div class="band"></div><div class="fade"></div></div>`);
+  const w=seq[L];render(`<div class="big">${SYM("dice")}</div><h1>ルーレット</h1><div class="slot"><div class="strip" id="st">${seq.map(x=>`<div class="it">${pn(x)}</div>`).join("")}</div><div class="band"></div><div class="fade"></div></div>`);
   const st=document.getElementById("st");void st.offsetHeight;st.style.transition="transform 8s cubic-bezier(.15,.7,.1,1)";st.style.transform=`translateY(${-(L-1)*60}px)`;
   setTimeout(()=>result(w,1),9400)},
  morning:()=>morning(),
