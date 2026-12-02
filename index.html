@@ -118,7 +118,7 @@ function setup(){
  render(`<div class="big">🌲🐺🦉🐶🐰🌲</div><h1>こどもじんろう</h1><p class="subt">じんろうを 見つけだせ</p>
  <p class="sub">森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
- ${S.mode==="easy"?`<p class="sub">🐺 じんろう 1ぴき・🦉 うらない 1わ・ほかは みんな 🐰 むらびとだよ</p>`:""}
+ ${S.mode==="easy"?`<div class="chips">${[["liar",1],["owl",1],["rabbit",S.n-2]].map(([r,c])=>`<span class="chip">${ROLES[r].e} ${ROLES[r].n} ×${c}</span>`).join("")}</div>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
  <button class="btn" data-a="start">はじめる</button>`);
