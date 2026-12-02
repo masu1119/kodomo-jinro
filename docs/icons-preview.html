@@ -118,7 +118,7 @@ h2{font-size:1rem;margin:24px 0 8px}
 <div class="night"><div class="chips" id="nnew"></div></div>
 
 <script>
-const R=[["liar","🐺","じんろうオオカミ"],["fox","🦊","うらぎりキツネ"],["owl","🦉","うらないフクロウ"],["dog","🐶","きしイヌ"],["medium","🐈‍⬛","れいばいクロネコ"],["rabbit","🐰","むらびとウサギ"]];
+const R=[["liar","🐺","じんろうオオカミ"],["fox","🦊","うらぎりキツネ"],["owl","🦉","うらないフクロウ"],["dog","🐶","まもりイヌ"],["medium","🐈‍⬛","れいばいクロネコ"],["rabbit","🐰","むらびとウサギ"]];
 const ic=k=>`<svg role="img" aria-label="${k}"><use href="#${k}"/></svg>`;
 grid.innerHTML=R.map(([k,,n])=>`<div class="cell">${ic(k)}${n}</div>`).join("");
 title.innerHTML=["liar","owl","dog","rabbit"].map(ic).join("");
