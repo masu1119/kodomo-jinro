@@ -345,7 +345,7 @@ function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:
 //  1まいめは みんな おなじ:「◯◯ が いなくなった 森に、おそろしい よるは…」（ここでは つづくか おわるか だれにも わからない）
 //  ゲームが つづく : 「やってくる。」→ よるへ
 //  むらびとの かち : 「やってこない。」→ けっかへ
-//  じんろうの かち : 「やってくる。」→「それどころか…」→「この 森に、もう あさは こない。」→ けっかへ
+//  じんろうの かち : 「やってくる。」→「それどころか…」→「この 森は、じんろうの ものに なった。」→ けっかへ
 function suspense(){
  clearTimeout(S.annT);
  const w=winner(),A=(e,t)=>`<div class="announce"><div class="big">${e}</div><h1>${t}</h1></div>`;
@@ -354,7 +354,7 @@ function suspense(){
  if(w==="rabbit")steps.push(()=>render(A(SYM("sun"),"やってこない。")));
  else{
   steps.push(()=>render(A(ic("liar"),"やってくる。"),true));
-  if(w==="liar")steps.push(()=>render(A("","それどころか…"),true),()=>render(A(SYM("dark"),"この 森に、<br>もう あさは<br>こない。"),true));
+  if(w==="liar")steps.push(()=>render(A("","それどころか…"),true),()=>render(A(ic("liar"),"この 森は、<br>じんろうの<br>ものに なった。"),true));
  }
  steps.push(()=>w?end():night());
  let k=0;const next=()=>{steps[k++]();if(k<steps.length)S.annT=setTimeout(next,2000)};next()}
