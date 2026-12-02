@@ -81,8 +81,9 @@ p{text-align:center;margin:.5em 0}
 .announce .nar{font-size:1.4rem;font-weight:700;margin:.4em 0}
 .announce.calm{animation:rise 1.4s ease-out both}
 @keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
-.timer.up{animation:beat 1.3s ease-in-out 2;color:#e74c3c}
-@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+/* はばに 6もじは 大きく はいらないので 2ぎょうに して 大きく */
+.timer.up{font-size:min(5rem,21vw);line-height:1.1;animation:beat 1.4s ease-in-out 3;color:#e74c3c}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){body{transition:none}.announce,.announce.calm,.timer.up{animation:none}}
 </style>
@@ -304,7 +305,7 @@ function discuss(){
  clearInterval(S.tm);
  S.tm=setInterval(()=>{t--;const e=document.getElementById("tm");if(!e){clearInterval(S.tm);return}
   if(t>0){e.textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");return}
-  clearInterval(S.tm);e.textContent="じかんだよ！";e.classList.add("up");S.annT=setTimeout(act.vote,2600)},1000);
+  clearInterval(S.tm);e.innerHTML="じかん<br>だよ！";e.classList.add("up");S.annT=setTimeout(act.vote,4200)},1000);
 }
 // とうひょうの じゅんばん: すわっている 名前の じゅん（さいごの 人の つぎは さいしょの 人）。
 // はじまりは、さいごに いなくなった人の つぎの 人から。まだ だれも いなくなって いなければ ランダム。
