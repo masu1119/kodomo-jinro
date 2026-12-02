@@ -288,7 +288,7 @@ function owlLog(){
 function itemLog(i){
  const a=S.items&&S.items[i];if(!a||!a.length)return"";
  return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
-function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>${EZ("あさに なっても いいかな？","あさが くるよ。")}</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
+function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさが くるよ。</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
 function morning(){
  const{kill,guard}=S.acts;let msg;
  // だれも たべられないのは、まもりイヌが まもったときだけ なので、そう つたえる（だれを まもったかは いわない）
