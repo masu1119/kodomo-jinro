@@ -21,7 +21,7 @@ h1{font-size:1.3rem;text-align:center;margin:4px 0 12px}
 </head>
 <body>
 <h1>リスの耳の見本</h1>
-<p class="note">左から:キツネ(くらべる用)/いま/C 短い三角の耳/C に しっぽ(細め)/C に しっぽ(太め)</p>
+<p class="note">C の 短い耳に、しっぽ や シマリスの すじを 足したもの</p>
 <div id="out"></div>
 <script>
 // ゲーム本体(index.html)の どうぶつアイコンと おなじ 作り方。ちがうのは リスの 耳だけ
@@ -43,18 +43,26 @@ const EARS={
 // しっぽ(あたまの うしろ、右がわに ふさっと 立つ)。いちばん さきに かくので 顔の うしろに なる
 const TAIL={
  T1:[["b",'<path d="M66 88 C90 88 100 64 96 42 C93 24 80 14 70 20 C64 24 68 32 75 31 C82 31 86 40 84 50 C82 62 70 70 66 88 Z"/>'],["i",'<path d="M80 22 C88 24 93 34 92 44 C90 40 86 34 80 30 Z"/>']],
- T2:[["b",'<path d="M62 90 C88 92 102 70 98 46 C95 28 84 12 70 14 C60 16 62 28 72 28 C80 28 86 38 84 50 C82 64 70 72 62 90 Z"/>'],["l",'<path d="M74 18 C84 18 92 28 94 40 C90 34 84 28 76 26 Z"/>']]
+ T2:[["b",'<path d="M62 90 C88 92 102 70 98 46 C95 28 84 12 70 14 C60 16 62 28 72 28 C80 28 86 38 84 50 C82 64 70 72 62 90 Z"/>'],["l",'<path d="M74 18 C84 18 92 28 94 40 C90 34 84 28 76 26 Z"/>']],
+ // T3: 顔から はなれて、あたまより 高く のびて、さきが 外がわ(右)に まるまる
+ // T5: ふとくて まっすぐ 立つ しっぽ。さきは 外がわに すこし まがるだけ(顔の よこで まるめない)
+ T5:[["b",'<path d="M56 90 C84 94 100 74 99 50 C99 40 98 30 98 20 C98 8 90 1 81 3 C72 5 70 14 74 22 C77 28 77 36 74 44 L66 70 Z"/>'],["l",'<path d="M84 9 C91 8 95 14 94 22 C93 30 94 38 94 46 C90 38 88 30 88 22 C88 16 86 12 84 9 Z"/>']],
+ T3:[["b",'<path d="M58 90 C84 90 99 70 95 48 C92 34 82 26 82 14 C82 4 92 0 98 8 C99 12 96 16 92 14 C94 8 88 8 88 14 C88 24 99 32 99 50 C99 74 84 92 58 92 Z"/>']],
+ // T4: ふとい ふさふさ。あたまの うしろから 上に 立ちあがり、さきが 外に くるん。けの すじ つき
+ T4:[["b",'<path d="M56 90 C80 92 100 74 98 50 C97 38 90 32 86 22 C82 12 86 2 96 4 C100 6 100 14 94 14 C90 14 90 20 94 26 C100 36 102 46 100 56 C98 78 82 94 56 92 Z"/>'],["s",'<path d="M90 40 Q95 48 94 58 M88 22 Q90 28 95 33"/>']]
 };
+// シマリスの すじ(おでこから あたまの 上へ)
+const STRIPE=[["k",'<path d="M50 27 Q49 38 50 47"/>'],["k",'<path d="M39 30 Q40 37 42 44"/>'],["k",'<path d="M61 30 Q60 37 58 44"/>']];
 const FOX=[["b",'<polygon points="18,46 22,8 46,30"/>'],["b",'<polygon points="82,46 78,8 54,30"/>'],H,["l",'<polygon points="25,38 26,18 39,30"/>'],["l",'<polygon points="75,38 74,18 61,30"/>'],["l",'<path d="M19 62 Q36 58 50 82 Q64 58 81 62 Q78 88 50 90 Q22 88 19 62 Z"/>'],...C,...E,["n",'<ellipse cx="50" cy="73" rx="4.5" ry="3.2"/>']];
 const COL={easy:{fox:["#ef8a3a","#fff6ec"],sq:["#b5562f","#f7e3c6","#e8a070"]},normal:{fox:["#c9703a","#efe3d4"],sq:["#9a5434","#ecd8bc","#c98d5e"]}};
 const K="#3b2f2a";
 const ST={easy:c=>({b:`fill="${c[0]}" stroke="${K}" stroke-width="3" stroke-linejoin="round"`,l:`fill="${c[1]}"`,i:`fill="${c[2]}"`,c:`fill="#ff8a9a" opacity=".55"`,e:`fill="#2b2420"`,g:`fill="#fff"`,n:`fill="#2b2420"`,
-  s:`fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"`,t:`fill="#fff" stroke="${K}" stroke-width="1.6"`}),
+  s:`fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"`,t:`fill="#fff" stroke="${K}" stroke-width="1.6"`,k:`fill="none" stroke="#5a2a14" stroke-width="4" stroke-linecap="round"`}),
  normal:c=>({b:`fill="${c[0]}"`,l:`fill="${c[1]}"`,i:`fill="${c[2]}"`,e:`fill="#2a2520"`,n:`fill="#2a2520"`,
-  s:`fill="none" stroke="#2a2520" stroke-width="2.4" stroke-linecap="round" opacity=".75"`,t:`fill="#fbf6ec" stroke="#2a2520" stroke-width="1" stroke-opacity=".6"`})};
+  s:`fill="none" stroke="#2a2520" stroke-width="2.4" stroke-linecap="round" opacity=".75"`,t:`fill="#fbf6ec" stroke="#2a2520" stroke-width="1" stroke-opacity=".6"`,k:`fill="none" stroke="#5e3220" stroke-width="4" stroke-linecap="round"`})};
 const svg=(m,parts,c)=>{const at=ST[m](c);return `<svg viewBox="0 0 100 100" aria-hidden="true">${parts.map(([k,el])=>at[k]?el.replace(/^<(\w+) /,`<$1 ${at[k]} `):"").join("")}</svg>`};
 const items=m=>[["キツネ",svg(m,FOX,COL[m].fox)],["いま",svg(m,[...EARS.now,...FACE],COL[m].sq)],["C みじかい",svg(m,[...EARS.C,...FACE],COL[m].sq)],
- ["C＋しっぽ1",svg(m,[...TAIL.T1,...EARS.C,...FACE],COL[m].sq)],["C＋しっぽ2",svg(m,[...TAIL.T2,...EARS.C,...FACE],COL[m].sq)]];
+ ["しっぽ2(前)",svg(m,[...TAIL.T2,...EARS.C,...FACE],COL[m].sq)],["しっぽ5(ふとい)",svg(m,[...TAIL.T5,...EARS.C,...FACE],COL[m].sq)],["すじ",svg(m,[...EARS.C,...FACE,...STRIPE],COL[m].sq)],["しっぽ5＋すじ",svg(m,[...TAIL.T5,...EARS.C,...FACE,...STRIPE],COL[m].sq)]];
 const grid=m=>`<div class="grid">${items(m).map(([n,s])=>`<div>${s}${n}</div>`).join("")}</div>`;
 const sec=(m,name)=>`<div class="sec"><h2>${name}</h2>${grid(m)}<div class="night">${grid(m)}</div>
  <div class="chips">${items(m).map(([n,s])=>`<span class="chip">${s}${n}</span>`).join("")}</div></div>`;
