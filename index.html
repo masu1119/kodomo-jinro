@@ -37,6 +37,8 @@ p{text-align:center;margin:.5em 0}
 .btn:disabled{opacity:.35;cursor:default}
 .btn:focus-visible,.pl:focus-visible,.rb:focus-visible,input:focus-visible{outline:3px solid var(--main);outline-offset:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.grid.one{grid-template-columns:1fr} /* えらべるのが 1人だけの とき（クロネコ） */
+.card.dash{border-style:dashed;background:transparent} /* ひかえめな わく（クロネコの これまでの けっか） */
 .pl{font:inherit;font-size:1.1rem;padding:16px 8px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .pl.on{border-color:var(--main);background:var(--hi);font-weight:700}
 .seg{display:flex;border:2px solid var(--main);border-radius:999px;overflow:hidden}
@@ -178,9 +180,10 @@ const EZ=(a,b)=>S.mode==="easy"?b:a;
 // 10人から（ふつうモード）: じんろうは 1ぴきずつ ひとりを えらべる（よるに 2人 いなくなることも ある）
 const multi=()=>S.mode!=="easy"&&S.n>=10;
 // よるに 森を たんけんする やくわり（タップの かいすうを そろえて、しょうたいが ばれないように）
+// クロネコは たんけんしないで、「きょう 森を はなれた人」の カードを えらんで けっかを 見る（タップの かいすうは おなじ）
 // フクロウの けっか「じんろうじゃない」。かんたんモードは じんろう・フクロウ・ウサギ だけなので「むらびと」と いう（絵は ウサギ）
 const NOTW=long=>EZ(SYM("spark")+(long?" じんろうじゃないよ":" じんろうじゃない"),ic("rabbit")+(long?" むらびとだよ":" むらびと"));
-const EXP=r=>r==="rabbit"||r==="fox"||r==="medium"||r==="squirrel";
+const EXP=r=>r==="rabbit"||r==="fox"||r==="squirrel";
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dot=i=>`<span class="dot" style="background:${COLORS[i][1]}"></span>`;
 const nm=i=>S.names[i]||COLORS[i][0]; // 空欄の ときは 色の 名前で よぶ
@@ -191,7 +194,7 @@ function winner(){const a=alive(),l=a.filter(i=>S.roles[i]==="liar").length;if(!
 function readNames(){app.querySelectorAll("input[data-i]").forEach(e=>{S.names[+e.dataset.i]=e.value.trim()})}
 function handover(i,msg,cb,night){S.cb=cb;render(`<div class="big">${SYM("phone")}</div><h2>${pn(i)} に わたしてね</h2><p class="sub">${msg}</p><button class="btn" data-a="go">${pn(i)} です！</button>`,night)}
 function choose(i,head,cands,ok,night,lab,okText){S.ch={i,head,cands,ok,sel:null,night,lab,okText};drawChoose()}
-function chooseHtml(head,cands,lab,sel,okText){return `${head}<div class="grid">${cands.map(j=>`<button class="pl${sel===j?" on":""}" data-a="sel" data-v="${j}">${lab?lab(j):pn(j)}</button>`).join("")}</div><button class="btn" data-a="ok" ${sel==null?"disabled":""}>${okText||(lab?"ここにする":"この人にする")}</button>`}
+function chooseHtml(head,cands,lab,sel,okText){return `${head}<div class="grid${cands.length===1?" one":""}">${cands.map(j=>`<button class="pl${sel===j?" on":""}" data-a="sel" data-v="${j}">${lab?lab(j):pn(j)}</button>`).join("")}</div><button class="btn" data-a="ok" ${sel==null?"disabled":""}>${okText||(lab?"ここにする":"この人にする")}</button>`}
 function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.sel,c.okText),c.night,keep);if(c.night)setTall(S.tallC)}
 
 function setup(){
@@ -236,22 +239,20 @@ function nightView(i,wpx,wbx){
  const role=S.roles[i];
  // ウサギ・キツネ・クロネコは 森を たんけん（タップの かいすうを そろえて、しょうたいが ばれないように）
  const ex="もりを たんけん！<br>いく ばしょを えらんでね";
- const msg=eat({liar:"たべる人を えらんでね",owl:"しらべる人を えらんでね",dog:"まもる人を えらんでね",rabbit:ex,fox:ex,medium:ex,squirrel:ex}[role]);
+ const msg=eat({liar:"たべる人を えらんでね",owl:"しらべる人を えらんでね",dog:"まもる人を えらんでね",rabbit:ex,fox:ex,medium:"きょうの けっかを 見よう",squirrel:ex}[role]);
  // イヌは じぶんと、まえの よるに まもった人を えらべない
  const lg=role==="dog"&&S.lastGuard!=null&&!S.out[S.lastGuard]?S.lastGuard:null;
  // じんろうは なかまの じんろうを えらべない
- const rb=EXP(role),cands=rb?[0,1,2,3]:alive().filter(j=>j!==i&&j!==lg&&!(role==="liar"&&S.roles[j]==="liar"));
+ const rb=EXP(role),cands=rb?[0,1,2,3]:role==="medium"?[S.voted?S.voted.j:i]:alive().filter(j=>j!==i&&j!==lg&&!(role==="liar"&&S.roles[j]==="liar"));
  // 2ひきめの じんろうには、1ぴきめが えらんだ人を おしえる（そのままか、えらびなおして 2ひきめが さいしゅう けってい）
  const wp=role!=="liar"?null:wpx!==undefined?wpx:S.acts.kill!==undefined?S.acts.kill:null,wb=wbx!==undefined?wbx:S.acts.wb;
  const wn=role==="liar"?wolfMates(i)+(wp!=null?`<p class="res">なかまの ${pn(wb)} は<br><b>${pn(wp)}</b> を えらんだよ</p>${multi()?`<p class="sub">おなじ人でも、ちがう人でも いいよ。<br>きみも ひとり えらんでね。</p>`:`<p class="sub">そのままで いいなら「この人にする」。<br>ちがう人に したいなら、えらびなおしてね。<br>きみが えらんだ人に きまるよ。</p>`}`:""):"";
- const note=lg!=null?`<p class="sub">${pn(lg)} は きのう まもったので、きょうは まもれないよ</p>`:role==="owl"?owlLog():rb?`<p class="sub">${EZ("たんけんは ゲームの かちまけには かんけい ないよ。<br>森の アイテムを あつめてみよう！","たんけんは あそびだよ。<br>森の たからものを あつめてね！")}</p>${itemLog(i)}`:wn;
- return {role,rb,cands,wp,head:`<div class="big">${ic(role)}</div><h2>${pn(i)}</h2>${role==="squirrel"?pairMates(i):""}<p>${msg}</p>${note}`,lab:rb?j=>SYM(PLACES[j][0])+" "+PLACES[j][1]:null}}
+ const note=lg!=null?`<p class="sub">${pn(lg)} は きのう まもったので、きょうは まもれないよ</p>`:role==="owl"?owlLog():role==="medium"?medPast():rb?`<p class="sub">${EZ("たんけんは ゲームの かちまけには かんけい ないよ。<br>森の アイテムを あつめてみよう！","たんけんは あそびだよ。<br>森の たからものを あつめてね！")}</p>${itemLog(i)}`:wn;
+ return {role,rb,cands,wp,head:`<div class="big">${ic(role)}</div><h2>${pn(i)}</h2>${role==="squirrel"?pairMates(i):""}<p>${msg}</p>${note}`,lab:rb?j=>SYM(PLACES[j][0])+" "+PLACES[j][1]:role==="medium"?j=>`<small class="sub">きょう 森を はなれた</small><br>${pn(j)}`:null,okText:role==="medium"?"けっかを 見る":null}}
 // けっかの 画面（it: 見つけた アイテム。preview の ときは きろくを のこさない）
 function resultHtml(i,j,it,preview){
  const role=S.roles[i],rb=EXP(role),f=rb?PLACES[j]:null;
- // クロネコは、さがす画面は ウサギと おなじ。れいばいの けっかは さいごの 画面で 見せる
- // クロネコは れいばいの けっかが 主役。たんけんの けっかは 投票の「じぶんの カード」と おなじ ひかえめな カードに する
- const res=role==="medium"?`<div class="pl self item">${SYM(f[0])} ${f[1]}で <b>${it}</b> を 見つけたよ</div>${mediumInfo(preview)}`
+ const res=role==="medium"?mediumInfo(preview)
   :rb?`<p class="res">${SYM(f[0])} ${f[1]}で<br><b>${it}</b> を 見つけたよ！</p>`:role==="owl"?`<p class="res">${pn(j)} は…<br><b>${S.roles[j]==="liar"?ic("liar")+" じんろうだ！":NOTW(1)}</b></p>`:`<p class="res">えらんだよ！</p>`;
  return `<h2>${pn(i)}</h2>${res}<button class="btn" data-a="done">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`}
 function turn(i){
@@ -263,7 +264,7 @@ function turn(i){
   const it=v.rb?PLACES[j][2][Math.floor(Math.random()*3)]:null;
   if(v.rb)(S.items[i]=S.items[i]||[]).push({d:S.day,p:PLACES[j][0],it});
   render(resultHtml(i,j,it),true);setTall(S.tallR);
- },true,v.lab);
+ },true,v.lab,v.okText);
  // 8〜9人は なかまの えらびを はじめから えらんだ じょうたいに する（10人からは ひとりずつ えらぶので しない）
  if(v.wp!=null&&!multi()){S.ch.sel=v.wp;drawChoose(true)}
 }
@@ -279,7 +280,7 @@ function measureNight(){
   const role=S.roles[i];
   const mate=role==="liar"?S.q.slice(0,qi).find(j=>S.roles[j]==="liar"):undefined; // さきに ばんが くる なかまの じんろう
   const views=mate!==undefined?nightView(i,null).cands.map(c=>nightView(i,c,mate)):[nightView(i)];
-  views.forEach(v=>mc=Math.max(mc,H(chooseHtml(v.head,v.cands,v.lab,null))));
+  views.forEach(v=>mc=Math.max(mc,H(chooseHtml(v.head,v.cands,v.lab,null,v.okText))));
   const v=views[0];
   v.cands.forEach(j=>(v.rb?PLACES[j][2]:[null]).forEach(it=>mr=Math.max(mr,H(resultHtml(i,j,it,true)))));
  });
@@ -301,10 +302,12 @@ function pairMates(i,big){
 function mediumInfo(preview){
  const v=S.voted;
  if(!preview&&v&&!S.medLog.some(x=>x.d===v.d))S.medLog.push({d:v.d,j:v.j,w:S.roles[v.j]==="liar"});
- const now=v&&(S.medLog.find(x=>x.d===v.d)||{d:v.d,j:v.j,w:S.roles[v.j]==="liar"}),past=S.medLog.filter(x=>x.d!==(v&&v.d));
- const res=now?`<p class="res">きょう 森を はなれた<br>${pn(now.j)} は…<br><b>${now.w?ic("liar")+" じんろうだった！":SYM("spark")+" じんろうじゃなかったよ"}</b></p>`:`<p class="res">きょうは まだ だれも 森を はなれていないよ</p>`;
- const log=past.length?`<div class="card"><p class="sub">これまでに わかったこと</p>${past.map(x=>`<div class="row"><span><small class="sub">${x.d}日目に はなれた</small><br>${pn(x.j)}</span><b>${x.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`:"";
- return res+log}
+ const now=v&&(S.medLog.find(x=>x.d===v.d)||{d:v.d,j:v.j,w:S.roles[v.j]==="liar"});
+ return now?`<p class="sub">きょう 森を はなれた</p><p class="res">${pn(now.j)} は…<br><b>${now.w?ic("liar")+" じんろうだった！":SYM("spark")+" じんろうじゃなかったよ"}</b></p>`:`<p class="res">きょうは まだ だれも 森を はなれていないよ</p>`}
+// クロネコの これまでの けっか（きょうの ぶんは 入れない）。点線の わくで ひかえめに
+function medPast(){
+ const v=S.voted,past=S.medLog.filter(x=>x.d!==(v&&v.d));
+ return past.length?`<div class="card dash"><p class="sub">これまでに わかったこと</p>${past.map(x=>`<div class="row"><span><small class="sub">${x.d}日目に はなれた</small><br>${pn(x.j)}</span><b>${x.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`:""}
 // フクロウが これまでに しらべた けっか（はじめの ヒントも ふくむ）
 function owlLog(){
  if(!S.owlLog||!S.owlLog.length)return"";
