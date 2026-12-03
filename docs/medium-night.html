@@ -107,6 +107,7 @@ figure{margin:0}figcaption{font-size:.85rem;font-weight:700;margin:0 0 6px;text-
 .phone #app{animation:none!important}.phone #app *{animation:none!important}
 .fold{position:absolute;top:812px;left:0;right:0;border-top:3px dashed #e74c3c;pointer-events:none}
 .grid.one{grid-template-columns:1fr}
+.card.dash{border-style:dashed;background:transparent}
 </style>
 </head>
 <body>
@@ -478,16 +479,16 @@ S.qi=S.q.indexOf(M);turn(M);const b1=cap();S.ch.ok(S.ch.cands[0]);const b2=cap()
 // あん
 const v=S.voted,now=S.medLog.find(z=>z.d===v.d)||{d:v.d,j:v.j,w:S.roles[v.j]==="liar"},past=S.medLog.filter(z=>z.d!==v.d);
 const resTxt=w=>w?ic("liar")+" じんろうだった！":SYM("spark")+" じんろうじゃなかったよ";
-const log=past.length?`<div class="card"><p class="sub">これまでに わかったこと</p>${past.map(z=>`<div class="row"><span><small class="sub">${z.d}日目に はなれた</small><br>${pn(z.j)}</span><b>${z.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`:"";
-// フクロウや じんろうの「えらぶ画面」と おなじ 形に して、タップする ものだと わかるように する
-const card=on=>`<div class="grid"><button class="pl${on?" on":""}">${pn(v.j)}</button></div>`;
-const a1=on=>`<div class="big">${ic("medium")}</div><h2>${pn(M)}</h2><p>しらべる人を えらんでね</p><p class="sub">きょう 森を はなれた 人を しらべられるよ</p>${log}${card(on)}<button class="btn" ${on?"":"disabled"}>この人にする</button>`;
+// これまでの けっかは 点線の わくで ひかえめに
+const log=past.length?`<div class="card dash"><p class="sub">これまでに わかったこと</p>${past.map(z=>`<div class="row"><span><small class="sub">${z.d}日目に はなれた</small><br>${pn(z.j)}</span><b>${z.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`:"";
+const card=on=>`<div class="grid one"><button class="pl${on?" on":""}"><small class="sub">きょう 森を はなれた</small><br>${pn(v.j)}</button></div>`;
+const a1=on=>`<div class="big">${ic("medium")}</div><h2>${pn(M)}</h2><p>きょうの けっかを 見よう</p>${log}${card(on)}<button class="btn" ${on?"":"disabled"}>けっかを 見る</button>`;
 const a2=`<h2>${pn(M)}</h2><p class="sub">きょう 森を はなれた</p><p class="res">${pn(v.j)} は…<br><b>${resTxt(now.w)}</b></p><button class="btn">かくして つぎの人へ</button>`;
 const ph=(t,h,tall)=>`<figure><figcaption>${t}</figcaption><div class="phone night"><div id="app" class="p0" style="min-height:${Math.max(812,tall||0)}px">${h}</div><div class="fold"></div></div></figure>`;
 document.body.classList.remove("night");
 document.body.innerHTML=`<h1 class="galh">れいばいクロネコの 夜(いま / あん)</h1><p class="galn">9人・2日目の よる(1日目の けっかが「これまでに わかったこと」に ある)。スマホ(375×812)の大きさ。名前は見本用</p>
 <h2 class="gals">いま(たんけん → けっか)</h2><div class="gal">${ph("1まいめ:ばしょを えらぶ",b1.h,b1.tall)}${ph("2まいめ:たんけんと れいばいの けっか",b2.h,b2.tall)}</div>
-<h2 class="gals">あん(たんけん なし)</h2><p class="galn">フクロウや じんろうと おなじ「えらぶ画面」の 形。タップは「名前 → この人にする → つぎの人へ」の 3かい</p><div class="gal">${ph("1まいめ:これまでの けっか(タップする まえ)",a1(false))}${ph("1まいめ:名前を タップした あと",a1(true))}${ph("2まいめ:きょうの けっか だけ",a2)}</div>`;
+<h2 class="gals">あん(たんけん なし)</h2><p class="galn">タップは「カード → けっかを 見る → つぎの人へ」の 3かい(ほかの 役と おなじ)。これまでの けっかは 点線の わく</p><div class="gal">${ph("1まいめ:これまでの けっか(タップする まえ)",a1(false))}${ph("1まいめ:カードを タップした あと",a1(true))}${ph("2まいめ:きょうの けっか だけ",a2)}</div>`;
 </script>
 </body>
 </html>
