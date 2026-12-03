@@ -37,7 +37,7 @@ p{text-align:center;margin:.5em 0}
 .hn{flex:0 0 26px;height:26px;border-radius:13px;background:var(--main);color:var(--mi);text-align:center;font-weight:700;font-size:.9rem;line-height:26px;margin-top:1px}
 .hl .ic{width:1.8em;height:1.8em;flex:0 0 auto}
 .hl small{display:block;color:var(--sub);font-size:.85rem}
-.hre{font-size:.85rem;margin:4px 0 0} /* やりなおしの 一言は、いちばん下に 注意書きとして */
+.hre{font-size:.85rem;margin:10px 0 0} /* タイトル画面の いちばん下の、やりなおしの 一言 */
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .btn{display:block;width:100%;margin:10px 0;padding:16px;font:inherit;font-size:1.2rem;font-weight:700;border:0;border-radius:16px;background:var(--main);color:var(--mi);cursor:pointer}
@@ -220,7 +220,8 @@ function setup(){
  ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 2人とも<br>ひとりずつ えらぶよ。<br>だから、あさに なったら<br>2人 いなくなっている ことも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
- <button class="btn" data-a="start">はじめる</button><button class="btn sub" data-a="help">あそびかた</button>`);
+ <button class="btn" data-a="start">はじめる</button><button class="btn sub" data-a="help">あそびかた</button>
+ <p class="sub hre">はじめから やりなおしたく なったら、<br>ブラウザを さいよみこみ してね。<br>なまえは きえないよ。</p>`);
 }
 // にんずうと モードで きまる やくわり
 // ふつう: 8人から じんろう2ひき。イヌは いつも いる。キツネは 5〜7人と 9人から。クロネコは 8人から。リスは 10〜11人で 2ひき、12人で 3びき
@@ -456,7 +457,6 @@ function help(){
  <div class="card"><h2 class="hh">ストーリー</h2><p>${story}</p></div>
  <div class="card"><h2 class="hh">ゲームの ながれ</h2><ol class="hl">${flow.map((t,k)=>`<li><span class="hn">${k+1}</span><span>${t}</span></li>`).join("")}</ol></div>
  <div class="card"><h2 class="hh">やくわり</h2><ul class="hl">${rs.map(k=>`<li>${ic(k)}<span><b>${ROLES[k].n}</b><small>${eat(D[k])}</small></span></li>`).join("")}</ul></div>
- <p class="sub hre">はじめから やりなおしたく なったら、<br>ブラウザを さいよみこみ してね。<br>なまえは きえないよ。</p>
  <button class="btn" data-a="top">さいしょに もどる</button>`)}
 
 const act={
