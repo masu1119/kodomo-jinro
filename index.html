@@ -192,7 +192,7 @@ function setup(){
  render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ"}</p>
  <p class="sub">${EZ("森のどうぶつの 中に、<br>じんろうが まぎれているよ。<br>はなしあって、見つけだそう！","森の どうぶつの なかに、<br>どうぶつの ふりをした じんろうが いるよ。<br>はなしあって、見つけよう！")}</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
- ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 1ぴきずつ<br>ひとりを えらべるよ。<br>あさに なったら 2人 いなくなっている<br>ことも あるよ。</p>`:""}
+ ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 2人とも<br>ひとりずつ えらぶよ。<br>だから、あさに なったら<br>2人 いなくなっている ことも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
  <button class="btn" data-a="start">はじめる</button>`);
@@ -419,7 +419,7 @@ const act={
  start:startGame,top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
  peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${SYM("spark")} じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):S.roles[k]==="squirrel"?pairMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
-  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(r.d)}</p>${x?`<p class="sub">${x}</p>`:""}${S.roles[k]==="liar"&&multi()?`<p class="warn">じんろうは 1ぴきずつ ひとりを えらべるよ。<br>なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
+  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(r.d)}</p>${x?`<p class="sub">${x}</p>`:""}${S.roles[k]==="liar"&&multi()?`<p class="warn">じんろうは 2人とも、<br>ひとりずつ えらんでね。<br>なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
  hide:()=>reveal(S.k+1),
  turn:nextTurn,
  sel:v=>{S.ch.sel=+v;drawChoose(true)},
