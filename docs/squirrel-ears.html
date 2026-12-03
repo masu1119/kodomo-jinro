@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リスの耳の見本</title>
+<style>
+body{margin:0;padding:16px;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;background:#dff3d4;color:#26382a}
+h1{font-size:1.3rem;text-align:center;margin:4px 0 12px}
+.sec{background:#fffdf5;border:2px solid #b9d9ac;border-radius:16px;padding:10px;margin-bottom:14px}
+.sec h2{font-size:1.05rem;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:.7rem;color:#566b59}
+.grid svg{width:100%;max-width:64px;aspect-ratio:1;display:block;margin:0 auto 2px}
+.night{background:#1a1c3e;border-radius:12px;padding:6px 4px;margin-top:8px}
+.night .grid{color:#b9b7e6}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:3px;background:#e6f4dd;border:1px solid #b9d9ac;border-radius:999px;padding:2px 8px 2px 3px;font-size:.75rem}
+.chip svg{width:20px;height:20px}
+.note{font-size:.8rem;color:#566b59;margin:0 0 8px}
+</style>
+</head>
+<body>
+<h1>リスの耳の見本</h1>
+<p class="note">左から:キツネ(くらべる用)/いま/A 耳の先にふさふさ/B 小さくて丸い耳/C 短い三角の耳</p>
+<div id="out"></div>
+<script>
+// ゲーム本体(index.html)の どうぶつアイコンと おなじ 作り方。ちがうのは リスの 耳だけ
+const H=["b",'<circle cx="50" cy="58" r="32"/>'],
+ E=[["e",'<circle cx="38" cy="56" r="4.5"/>'],["e",'<circle cx="62" cy="56" r="4.5"/>'],["g",'<circle cx="39.5" cy="54.5" r="1.5"/>'],["g",'<circle cx="63.5" cy="54.5" r="1.5"/>']],
+ C=[["c",'<ellipse cx="29" cy="68" rx="5" ry="3"/>'],["c",'<ellipse cx="71" cy="68" rx="5" ry="3"/>']];
+// リスの 顔(耳より 下)
+const FACE=[H,["l",'<ellipse cx="29" cy="67" rx="11" ry="9"/>'],["l",'<ellipse cx="71" cy="67" rx="11" ry="9"/>'],["l",'<ellipse cx="50" cy="73" rx="12" ry="10"/>'],...C,...E,["n",'<ellipse cx="50" cy="66" rx="4" ry="3"/>'],["s",'<path d="M50 69 V72 M45 73 Q47.5 76 50 72 Q52.5 76 55 73"/>'],["t",'<rect x="47" y="74" width="6" height="6" rx="1.2"/>']];
+const EARS={
+ now:[["b",'<polygon points="22,44 25,8 45,30"/>'],["b",'<polygon points="78,44 75,8 55,30"/>'],["i",'<polygon points="28,37 28,19 39,30"/>'],["i",'<polygon points="72,37 72,19 61,30"/>']],
+ // A: みじかめの 耳の 先から、毛の ふさが ぴょんと 立つ
+ A:[["b",'<path d="M25 22 C22 12 25 4 31 0 C31 6 36 11 36 20 Z"/>'],["b",'<path d="M75 22 C78 12 75 4 69 0 C69 6 64 11 64 20 Z"/>'],
+    ["b",'<polygon points="23,42 28,16 44,30"/>'],["b",'<polygon points="77,42 72,16 56,30"/>'],["i",'<polygon points="29,36 30,22 39,30"/>'],["i",'<polygon points="71,36 70,22 61,30"/>']],
+ // B: シマリスのような 小さくて まるい 耳
+ B:[["b",'<circle cx="29" cy="32" r="11"/>'],["b",'<circle cx="71" cy="32" r="11"/>'],["i",'<circle cx="29" cy="32" r="5.5"/>'],["i",'<circle cx="71" cy="32" r="5.5"/>']],
+ // C: いまの 耳を みじかくして、あたまの 上に ちょこんと
+ C:[["b",'<polygon points="27,38 32,18 44,30"/>'],["b",'<polygon points="73,38 68,18 56,30"/>'],["i",'<polygon points="32,33 33,24 39,30"/>'],["i",'<polygon points="68,33 67,24 61,30"/>']]
+};
+const FOX=[["b",'<polygon points="18,46 22,8 46,30"/>'],["b",'<polygon points="82,46 78,8 54,30"/>'],H,["l",'<polygon points="25,38 26,18 39,30"/>'],["l",'<polygon points="75,38 74,18 61,30"/>'],["l",'<path d="M19 62 Q36 58 50 82 Q64 58 81 62 Q78 88 50 90 Q22 88 19 62 Z"/>'],...C,...E,["n",'<ellipse cx="50" cy="73" rx="4.5" ry="3.2"/>']];
+const COL={easy:{fox:["#ef8a3a","#fff6ec"],sq:["#b5562f","#f7e3c6","#e8a070"]},normal:{fox:["#c9703a","#efe3d4"],sq:["#9a5434","#ecd8bc","#c98d5e"]}};
+const K="#3b2f2a";
+const ST={easy:c=>({b:`fill="${c[0]}" stroke="${K}" stroke-width="3" stroke-linejoin="round"`,l:`fill="${c[1]}"`,i:`fill="${c[2]}"`,c:`fill="#ff8a9a" opacity=".55"`,e:`fill="#2b2420"`,g:`fill="#fff"`,n:`fill="#2b2420"`,
+  s:`fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"`,t:`fill="#fff" stroke="${K}" stroke-width="1.6"`}),
+ normal:c=>({b:`fill="${c[0]}"`,l:`fill="${c[1]}"`,i:`fill="${c[2]}"`,e:`fill="#2a2520"`,n:`fill="#2a2520"`,
+  s:`fill="none" stroke="#2a2520" stroke-width="2.4" stroke-linecap="round" opacity=".75"`,t:`fill="#fbf6ec" stroke="#2a2520" stroke-width="1" stroke-opacity=".6"`})};
+const svg=(m,parts,c)=>{const at=ST[m](c);return `<svg viewBox="0 0 100 100" aria-hidden="true">${parts.map(([k,el])=>at[k]?el.replace(/^<(\w+) /,`<$1 ${at[k]} `):"").join("")}</svg>`};
+const items=m=>[["キツネ",svg(m,FOX,COL[m].fox)],...[["now","いま"],["A","A ふさふさ"],["B","B まるい"],["C","C みじかい"]].map(([k,n])=>[n,svg(m,[...EARS[k],...FACE],COL[m].sq)])];
+const grid=m=>`<div class="grid">${items(m).map(([n,s])=>`<div>${s}${n}</div>`).join("")}</div>`;
+const sec=(m,name)=>`<div class="sec"><h2>${name}</h2>${grid(m)}<div class="night">${grid(m)}</div>
+ <div class="chips">${items(m).map(([n,s])=>`<span class="chip">${s}${n}</span>`).join("")}</div></div>`;
+out.innerHTML=sec("easy","かんたんモード(ステッカー)")+sec("normal","ふつうモード(フラット)");
+</script>
+</body>
+</html>
