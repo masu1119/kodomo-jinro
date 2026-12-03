@@ -206,7 +206,7 @@ function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.
 
 function setup(){
  while(S.names.length<COLORS.length)S.names.push(DEF_NAMES[S.names.length]||"");
- render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ"}</p>
+ render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ！"}</p>
  <p class="sub">${EZ("森のどうぶつの 中に、<br>じんろうが まぎれているよ。<br>はなしあって、見つけだそう！","森の どうぶつの なかに、<br>どうぶつの ふりをした じんろうが いるよ。<br>はなしあって、見つけよう！")}</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
  ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 2人とも<br>ひとりずつ えらぶよ。<br>だから、あさに なったら<br>2人 いなくなっている ことも あるよ。</p>`:""}
