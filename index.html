@@ -304,7 +304,8 @@ function owlLog(){
  return `<div class="card"><p class="sub">これまでに わかったこと</p>${S.owlLog.map(x=>`<div class="row"><span><small class="sub">${x.d?x.d+"日目の よる":"はじめ"}</small><br><span class="${S.out[x.j]?"gone":""}">${pn(x.j)}</span></span><b>${x.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`}
 // たんけんで あつめた アイテム（その人の ぶんだけ）
 function itemLog(i){
- const a=S.items&&S.items[i];if(!a||!a.length)return"";
+ // かんたんモードでは ださない（見つけた ものは その場で 見せるだけ）
+ const a=S.mode!=="easy"&&S.items&&S.items[i];if(!a||!a.length)return"";
  return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
 function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさが くるよ。</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
 function morning(){
@@ -347,7 +348,8 @@ function voteOrder(list){
 // だれが いれたか（いれた人の 色の まると 名前）
 const voters=k=>S.ballots.filter(b=>b.t===k).map(b=>`<span class="vt">${pn(b.f)}</span>`).join("");
 // こうほの ボタンの なかみ: 名前、その下に「◯ひょう（入れた人）」
-const voteLabel=j=>`${pn(j)}<span class="vline"><span class="vc">${S.votes[j]||0}ひょう</span>${S.votes[j]?`<span class="vts vbr">${voters(j)}</span>`:""}</span>`;
+const voteLabel=j=>`${pn(j)}<span class="vline"><span class="vc">${S.votes[j]||0}ひょう</span>${S.votes[j]&&S.mode!=="easy"?`<span class="vts vbr">${voters(j)}</span>`:""}</span>`;
+// かんたんモードでは、だれが だれに いれたかは 出さない（ひょうの 数だけ）
 // スマホは テーブルに おいたまま、ひとりずつ じゅんばんに とうひょう（だれが だれに いれたかは みんなに 見える）
 function voteTurn(){
  // さいごの 人が えらんだら、しっとりと「しゅうけい ちゅう…」を 見せて、すこし まってから 自動で けっかへ
@@ -363,11 +365,12 @@ function voteTurn(){
 }
 function tally(){
  const e=Object.entries(S.votes).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]);
- const bars=e.map(([k,v])=>`<div class="row"><span class="vn">${pn(k)}</span><span class="vline"><span class="vc">${v}ひょう</span><span class="vts vbr">${voters(k)}</span></span></div>`).join("");
+ const bars=e.map(([k,v])=>`<div class="row"><span class="vn">${pn(k)}</span><span class="vline"><span class="vc">${v}ひょう</span>${EZ(`<span class="vts vbr">${voters(k)}</span>`,"")}</span></div>`).join("");
  S.bars=bars;const top=e.filter(x=>x[1]===e[0][1]).map(x=>x[0]);
  if(top.length===1)return result(top[0]);
  // けっかの 画面なので はかり。サイコロは ルーレットの 画面で だす
- if(S.cands){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>また おなじ ひょう！</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
+ // かんたんモードは けっせん とうひょうを しないで、すぐ ルーレット
+ if(S.cands||S.mode==="easy"){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
  render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを するよ。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
 }
