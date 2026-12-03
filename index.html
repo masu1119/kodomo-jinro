@@ -187,7 +187,7 @@ function setup(){
  render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ"}</p>
  <p class="sub">${EZ("森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！","森の どうぶつの なかに、どうぶつの ふりをした じんろうが いるよ。はなしあって、見つけよう！")}</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
- ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 1ぴきずつ ひとりを えらべるよ。よるに 2人 いなくなることも あるよ。</p>`:""}
+ ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 1ぴきずつ ひとりを えらべるよ。あさに なったら 2人 いなくなっている ことも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
  <button class="btn" data-a="start">はじめる</button>`);
@@ -319,7 +319,7 @@ function roster(){
  S.out.forEach((o,i)=>{if(o)w[S.why[i]]++});
  const ps=[...Array(S.n).keys()].map(i=>S.out[i]?`<span class="gone">${pn(i)}</span>`:`<span>${pn(i)}</span>`).join("");
  const dec=S.day>1?`<p class="res">はじめは ${S.n}人 → いまは ${alive().length}人</p><p class="sub">へった人の やくわりは ひみつだよ</p>`:"";
- return `<div class="card"><p class="sub">この ゲームの やくわり（ぜんぶで ${S.n}人）</p>${roleChips(S.roles)}${multi()?`<p class="warn">よるに 2人 いなくなることも あるよ</p>`:""}<p class="sub">のこっている人</p><div class="plist">${ps}</div>${dec}</div>`}
+ return `<div class="card"><p class="sub">この ゲームの やくわり（ぜんぶで ${S.n}人）</p>${roleChips(S.roles)}${multi()?`<p class="warn">あさに なったら 2人 いなくなっている ことも あるよ</p>`:""}<p class="sub">のこっている人</p><div class="plist">${ps}</div>${dec}</div>`}
 function dayIntro(){render(`<div class="big">${SYM("sun")}</div><h1>${S.day}日目の ひる</h1><p>みんなで あつまってね。</p><button class="btn" data-a="discuss">はなしあいを はじめる</button>`)}
 function discuss(){
  let t=180;
