@@ -30,6 +30,13 @@ p{text-align:center;margin:.5em 0}
 .big .ic{width:1em;height:1em;vertical-align:-.12em}
 .ttl{font-size:min(3.6rem,14.5vw);white-space:nowrap} /* タイトルの 6つは 1行に おさめる */
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin:14px 0}
+/* あそびかた */
+.hh{font-size:1.05rem;margin:2px 0 6px;color:var(--main)}
+.hl{list-style:none;padding:0;margin:0;text-align:left;font-size:.95rem}
+.hl li{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.hn{flex:0 0 26px;height:26px;border-radius:13px;background:var(--main);color:var(--mi);text-align:center;font-weight:700;font-size:.9rem;line-height:26px;margin-top:1px}
+.hl .ic{width:1.8em;height:1.8em;flex:0 0 auto}
+.hl small{display:block;color:var(--sub);font-size:.85rem}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .btn{display:block;width:100%;margin:10px 0;padding:16px;font:inherit;font-size:1.2rem;font-weight:700;border:0;border-radius:16px;background:var(--main);color:var(--mi);cursor:pointer}
@@ -205,7 +212,7 @@ function setup(){
  ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 2人とも<br>ひとりずつ えらぶよ。<br>だから、あさに なったら<br>2人 いなくなっている ことも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
- <button class="btn" data-a="start">はじめる</button>`);
+ <button class="btn" data-a="start">はじめる</button><button class="btn sub" data-a="help">あそびかた</button>`);
 }
 // にんずうと モードで きまる やくわり
 // ふつう: 8人から じんろう2ひき。イヌは いつも いる。キツネは 5〜7人と 9人から。クロネコは 8人から。リスは 10〜11人で 2ひき、12人で 3びき
@@ -428,12 +435,25 @@ function end(){
  <button class="btn" data-a="again">もういちど（おなじメンバー）</button><button class="btn sub" data-a="top">さいしょに もどる</button>`);
 }
 
+// あそびかた（タイトル画面から。モードに あわせて 中みを かえる。できるだけ みじかく）
+function help(){
+ const story=EZ("森の どうぶつたちの なかに、<br>どうぶつの ふりをした じんろうが<br>まぎれこんだ。<br>よるに なると、<br>じんろうは だれかを たべてしまう。<br>はなしあって、<br>じんろうを 見つけだし、<br>森を まもろう。",
+  "森の どうぶつの なかに、<br>どうぶつの ふりをした じんろうが いるよ。<br>よるに なると、<br>じんろうが だれかを つかまえちゃう。<br>みんなで はなしあって、<br>じんろうを 見つけよう！");
+ const flow=["じぶんの やくわりを こっそり 見る<small>ほかの人に 見せないでね</small>","ひる:はなしあって、<br>じんろうだと おもう人に とうひょう。<small>いちばん おおい人は 森を はなれる</small>","よる:目を とじて、<br>ひとりずつ じぶんの ばん","あさ:だれが いなくなったか<br>みんなで 見る","じんろうを ぜんぶ 見つけたら<br>むらびとの かち。<small>じんろうと のこりの 人数が<br>おなじに なったら じんろうの かち</small>"];
+ const D={liar:"よるに ひとりを たべる",owl:"よるに ひとりを しらべる",dog:"よるに ひとりを まもる",fox:"じんろうの みかた",medium:"森を はなれた人を しらべる",squirrel:"なかよしリスどうしは<br>むらびとだと わかる",rabbit:"とくべつな力は ない"};
+ const rs=S.mode==="easy"?["liar","owl","rabbit"]:["liar","owl","dog","fox","medium","squirrel","rabbit"];
+ render(`<div class="big">${SYM("tree")}</div><h1>あそびかた</h1>
+ <div class="card"><h2 class="hh">ストーリー</h2><p>${story}</p></div>
+ <div class="card"><h2 class="hh">ゲームの ながれ</h2><ol class="hl">${flow.map((t,k)=>`<li><span class="hn">${k+1}</span><span>${t}</span></li>`).join("")}</ol></div>
+ <div class="card"><h2 class="hh">やくわり</h2><ul class="hl">${rs.map(k=>`<li>${ic(k)}<span><b>${ROLES[k].n}</b><small>${eat(D[k])}</small></span></li>`).join("")}</ul></div>
+ <button class="btn" data-a="top">さいしょに もどる</button>`)}
+
 const act={
  go:()=>S.cb(),
  inc:()=>{readNames();if(S.n<COLORS.length)S.n++;setup()},
  mode:v=>{readNames();S.mode=v;setup()},
  dec:()=>{readNames();if(S.n>4)S.n--;setup()},
- start:startGame,top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
+ start:startGame,help:()=>{readNames();help()},top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
  peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${NOTW(1)}</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):S.roles[k]==="squirrel"?pairMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
   render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(S.mode==="easy"&&r.e?r.e:r.d)}</p>${x?`<p class="sub">${x}</p>`:""}${S.roles[k]==="liar"&&multi()?`<p class="warn">じんろうは 2人とも、<br>ひとりずつ えらんでね。<br>なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
