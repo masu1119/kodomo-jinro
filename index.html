@@ -37,6 +37,7 @@ p{text-align:center;margin:.5em 0}
 .hn{flex:0 0 26px;height:26px;border-radius:13px;background:var(--main);color:var(--mi);text-align:center;font-weight:700;font-size:.9rem;line-height:26px;margin-top:1px}
 .hl .ic{width:1.8em;height:1.8em;flex:0 0 auto}
 .hl small{display:block;color:var(--sub);font-size:.85rem}
+.hre{font-size:.9rem;margin-top:-4px} .hre small{color:var(--sub)} /* やりなおしの 一言は、ながれの せつめいと まざらないように べつの 点線の わくに */
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .btn{display:block;width:100%;margin:10px 0;padding:16px;font:inherit;font-size:1.2rem;font-weight:700;border:0;border-radius:16px;background:var(--main);color:var(--mi);cursor:pointer}
@@ -453,7 +454,8 @@ function help(){
  const rs=S.mode==="easy"?["liar","owl","rabbit"]:["liar","owl","dog","fox","medium","squirrel","rabbit"];
  render(`<div class="big">${SYM("tree")}</div><h1>あそびかた</h1>
  <div class="card"><h2 class="hh">ストーリー</h2><p>${story}</p></div>
- <div class="card"><h2 class="hh">ゲームの ながれ</h2><ol class="hl">${flow.map((t,k)=>`<li><span class="hn">${k+1}</span><span>${t}</span></li>`).join("")}</ol><p class="sub">はじめから やりなおしたく なったら、<br>ブラウザを さいよみこみ してね。<br>なまえは きえないよ。</p></div>
+ <div class="card"><h2 class="hh">ゲームの ながれ</h2><ol class="hl">${flow.map((t,k)=>`<li><span class="hn">${k+1}</span><span>${t}</span></li>`).join("")}</ol></div>
+ <div class="card dash hre"><p>はじめから やりなおしたく なったら、<br>ブラウザを さいよみこみ してね。<br><small>なまえは きえないよ。</small></p></div>
  <div class="card"><h2 class="hh">やくわり</h2><ul class="hl">${rs.map(k=>`<li>${ic(k)}<span><b>${ROLES[k].n}</b><small>${eat(D[k])}</small></span></li>`).join("")}</ul></div>
  <button class="btn" data-a="top">さいしょに もどる</button>`)}
 
