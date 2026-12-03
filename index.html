@@ -198,7 +198,13 @@ const pn=i=>dot(i)+esc(nm(i));
 const alive=()=>[...Array(S.n).keys()].filter(i=>!S.out[i]);
 function render(h,night,keep){if(!keep)S.pos=1-(S.pos||0);app.className="p"+S.pos;app.style.minHeight="";S.nt=!!night;document.body.classList.toggle("night",S.nt);app.innerHTML=h;window.scrollTo(0,0)}
 function winner(){const a=alive(),l=a.filter(i=>S.roles[i]==="liar").length;if(!l)return"rabbit";if(l>=a.length-l)return"liar";return null}
-function readNames(){app.querySelectorAll("input[data-i]").forEach(e=>{S.names[+e.dataset.i]=e.value.trim()})}
+function readNames(){app.querySelectorAll("input[data-i]").forEach(e=>{S.names[+e.dataset.i]=e.value.trim()});save()}
+// 名前・人数・モードを このタブの あいだだけ おぼえておく（さいよみこみしても のこる。タブを とじると きえる。どこにも おくらない）
+function save(){try{sessionStorage.setItem("kodomo-jinro",JSON.stringify({names:S.names,n:S.n,mode:S.mode}))}catch(e){}}
+function load(){try{const d=JSON.parse(sessionStorage.getItem("kodomo-jinro")||"null");if(!d)return;
+ if(Array.isArray(d.names))S.names=d.names.slice(0,COLORS.length).map(x=>typeof x==="string"?x.slice(0,8):"");
+ if(Number.isInteger(d.n)&&d.n>=4&&d.n<=COLORS.length)S.n=d.n;
+ if(d.mode==="normal"||d.mode==="easy")S.mode=d.mode}catch(e){}}
 function handover(i,msg,cb,night){S.cb=cb;render(`<div class="big">${SYM("phone")}</div><h2>${pn(i)} に わたしてね</h2><p class="sub">${msg}</p><button class="btn" data-a="go">${pn(i)} です！</button>`,night)}
 function choose(i,head,cands,ok,night,lab,okText){S.ch={i,head,cands,ok,sel:null,night,lab,okText};drawChoose()}
 function chooseHtml(head,cands,lab,sel,okText){return `${head}<div class="grid${cands.length===1?" one":""}">${cands.map(j=>`<button class="pl${sel===j?" on":""}" data-a="sel" data-v="${j}">${lab?lab(j):pn(j)}</button>`).join("")}</div><button class="btn" data-a="ok" ${sel==null?"disabled":""}>${okText||(lab?"ここにする":"この人にする")}</button>`}
@@ -206,6 +212,7 @@ function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.
 
 function setup(){
  while(S.names.length<COLORS.length)S.names.push("");
+ save();
  render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ！"}</p>
  <p class="sub">${EZ("森のどうぶつの 中に、<br>じんろうが まぎれているよ。<br>はなしあって、見つけだそう！","森の どうぶつの なかに、<br>どうぶつの ふりをした じんろうが いるよ。<br>はなしあって、見つけよう！")}</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
@@ -478,6 +485,9 @@ const act={
  again:()=>{S.names=S.names.slice();startGame()}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&act[b.dataset.a])act[b.dataset.a](b.dataset.v)});
+// 名前を うつたびに おぼえる（【はじめる】の まえに さいよみこみしても きえないように）
+document.addEventListener("input",e=>{if(e.target.matches("input[data-i]")){S.names[+e.target.dataset.i]=e.target.value.trim();save()}});
+load();
 setup();
 </script>
 </body>
