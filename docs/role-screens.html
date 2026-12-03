@@ -64,22 +64,26 @@ p{text-align:center;margin:.5em 0}
 .gone small{display:inline-block;margin-left:4px;font-size:.7rem;text-decoration:none}
 .rw{padding:14px;text-align:center;font-size:1.2rem;min-height:1.6em;opacity:.35}
 .rw.mid{opacity:1;font-size:1.7rem;font-weight:700;background:var(--hi);border-top:3px solid var(--main);border-bottom:3px solid var(--main)}
-/* とうひょうの 内訳（だれが いれたか） */
-.vts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;font-size:.8rem;font-weight:400;margin-top:2px}
-.vts .dot{width:10px;height:10px;margin-right:3px}
-/* 投票の ボタン: 左に 票数、その みぎに 入れた人を 大きい カッコで くくる */
-.vline{display:flex;align-items:center;justify-content:flex-start;margin-top:4px;text-align:left}
-.vc{flex-shrink:0;font-size:.9rem;font-weight:700}
-.vline .vts{justify-content:flex-start;margin-top:0;flex:1;min-width:0;gap:0 6px}
-/* 大きい カッコ（ ）: 名前の まとまりの 左右に まるい 線を ひく（なん人 ならんでも ぜんぶを つつむ） */
-.vbr{border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:12px;padding:2px 6px;margin-left:4px}
-.vt{white-space:nowrap;font-size:.75rem}
-.vbr .vt{flex-basis:100%;white-space:normal;text-align:left}
-.vn{flex:1 1 auto;min-width:0} /* ながい 名前だけ 2行に おりかえす */
+/* とうひょう ちゅう: 票が はいった人の ボタンの 右上に 赤い まるで 数。その下に だれが いれたか（かんたんは 1ひょう 1つの まる） */
+.pl{position:relative}
+.vbadge{position:absolute;top:-10px;right:-8px;min-width:32px;height:32px;box-sizing:border-box;padding:0 8px;border-radius:16px;background:#e74c3c;color:#fff;font-weight:700;font-size:1.15rem;line-height:32px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.vwho{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;margin-top:4px;font-size:.75rem;font-weight:400;line-height:1.5}
+.vt{white-space:nowrap}
+.vwho .dot,.rdots .dot{width:12px;height:12px;margin-right:3px}
+.vdots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
+.vd{display:inline-block;width:13px;height:13px;border-radius:50%;background:#f39c12;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.3);box-sizing:border-box}
+/* とうひょうの けっか: おおい じゅんの ぼうグラフ。1ひょう 1つの まる、右に 大きな 数、いちばん おおい 人に 色 */
+.rrow{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px}
+.rrow.top{background:#ffe7a3}
+.rname{flex:0 0 38%;min-width:0;text-align:left}
+.rbar{flex:1;min-width:0;text-align:left}
+.rdots{display:flex;flex-wrap:wrap;gap:4px}
+.rdots .dot{margin:0}
+.rwho{display:block;font-size:.7rem;color:var(--sub);line-height:1.3;margin-top:2px}
+.rnum{flex:0 0 auto;font-size:1.6rem;font-weight:700;min-width:1.4em;text-align:right}
 /* じぶんの カード: ほかの人と おなじ 形だけど、ひかえめな 色で 小さく、ふちは 点線で、えらべない（色の まるは そのまま） */
 .pl.self.item{width:auto;max-width:90%;display:table;font-size:.95rem;padding:8px 14px}
 .pl.self{display:block;text-align:center;width:calc(50% - 5px);margin:4px auto 0;box-sizing:border-box;transform:scale(.88);opacity:.75;background:var(--bg);color:var(--sub);border-style:dashed;cursor:default;pointer-events:none}
-.row .vline{margin-top:0;margin-left:8px;flex:0 0 58%} /* 票数の いちを たてに そろえる */
 /* けっか はっぴょう: 画面の まんなかに 大きく、ふわっと 大きく なって でる */
 .announce{margin:auto 0;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
 .announce h1{font-size:2.8rem;line-height:1.3;margin:.2em 0}
@@ -111,7 +115,7 @@ const COLORS=[["あか","#e74c3c"],["あお","#3b82f6"],["きいろ","#f1c40f"],
 const DEF_NAMES=["あかし","あおみね","きせ","みどりま","むらさきばら","","","","","","","くろこ"];
 const ROLES={
 liar:{n:"じんろうオオカミ",d:"よるに ひとりを たべるよ。<br>はなしあいでは、むらびとの<br>ふりをして ごまかしてね。"},
-owl:{n:"うらないフクロウ",d:"はじめに、じんろうじゃない人を<br>ひとり おしえてもらえるよ。<br>よるは ひとりを えらんで、<br>じんろうか どうか しらべられるよ。",x:{fox:"（キツネは じんろうじゃないので<br>「じんろうじゃない」と でるよ）"}},
+owl:{n:"うらないフクロウ",d:"はじめに、じんろうじゃない人を<br>ひとり おしえてもらえるよ。<br>よるは ひとりを えらんで、<br>じんろうか どうか しらべられるよ。",e:"はじめに、ウサギを<br>ひとり おしえてもらえるよ。<br>よるは ひとりを えらんで、<br>じんろうか ウサギか しらべられるよ。",x:{fox:"（キツネは じんろうじゃないので<br>「じんろうじゃない」と でるよ）"}},
 fox:{n:"うらぎりキツネ",d:"じんろうの みかただよ。<br>はなしあいでは うそを ついて、<br>みんなを まどわせてね。<br>じんろうが かったら、キツネも かち！",x:{owl:"（フクロウに しらべられても<br>「じんろうじゃない」と でるよ）"}},
 dog:{n:"まもりイヌ",d:"よるに、だれか ほかの人を<br>ひとり まもるよ。<br>まもられた人は、たべられないよ。<br>でも、おなじ人を 2日つづけては<br>まもれないよ。"},
 medium:{n:"れいばいクロネコ",d:"ひるの とうひょうで<br>森を はなれた人が、<br>じんろうだったか どうかを、<br>その よるに しることが できるよ。",x:{fox:"（キツネは じんろうじゃないので<br>「じんろうじゃなかった」と でるよ）"}},
@@ -181,6 +185,8 @@ const EZ=(a,b)=>S.mode==="easy"?b:a;
 // 10人から（ふつうモード）: じんろうは 1ぴきずつ ひとりを えらべる（よるに 2人 いなくなることも ある）
 const multi=()=>S.mode!=="easy"&&S.n>=10;
 // よるに 森を たんけんする やくわり（タップの かいすうを そろえて、しょうたいが ばれないように）
+// フクロウの けっか「じんろうじゃない」。かんたんモードは じんろう・フクロウ・ウサギ だけなので「ウサギ」と いう
+const NOTW=long=>EZ(SYM("spark")+(long?" じんろうじゃないよ":" じんろうじゃない"),ic("rabbit")+(long?" ウサギだよ":" ウサギ"));
 const EXP=r=>r==="rabbit"||r==="fox"||r==="medium"||r==="squirrel";
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dot=i=>`<span class="dot" style="background:${COLORS[i][1]}"></span>`;
@@ -253,7 +259,7 @@ function resultHtml(i,j,it,preview){
  // クロネコは、さがす画面は ウサギと おなじ。れいばいの けっかは さいごの 画面で 見せる
  // クロネコは れいばいの けっかが 主役。たんけんの けっかは 投票の「じぶんの カード」と おなじ ひかえめな カードに する
  const res=role==="medium"?`<div class="pl self item">${SYM(f[0])} ${f[1]}で <b>${it}</b> を 見つけたよ</div>${mediumInfo(preview)}`
-  :rb?`<p class="res">${SYM(f[0])} ${f[1]}で<br><b>${it}</b> を 見つけたよ！</p>`:role==="owl"?`<p class="res">${pn(j)} は…<br><b>${S.roles[j]==="liar"?ic("liar")+" じんろうだ！":SYM("spark")+" じんろうじゃないよ"}</b></p>`:`<p class="res">えらんだよ！</p>`;
+  :rb?`<p class="res">${SYM(f[0])} ${f[1]}で<br><b>${it}</b> を 見つけたよ！</p>`:role==="owl"?`<p class="res">${pn(j)} は…<br><b>${S.roles[j]==="liar"?ic("liar")+" じんろうだ！":NOTW(1)}</b></p>`:`<p class="res">えらんだよ！</p>`;
  return `<h2>${pn(i)}</h2>${res}<button class="btn" data-a="done">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`}
 function turn(i){
  const v=nightView(i);
@@ -309,10 +315,11 @@ function mediumInfo(preview){
 // フクロウが これまでに しらべた けっか（はじめの ヒントも ふくむ）
 function owlLog(){
  if(!S.owlLog||!S.owlLog.length)return"";
- return `<div class="card"><p class="sub">これまでに わかったこと</p>${S.owlLog.map(x=>`<div class="row"><span><small class="sub">${x.d?x.d+"日目の よる":"はじめ"}</small><br><span class="${S.out[x.j]?"gone":""}">${pn(x.j)}</span></span><b>${x.w?ic("liar")+" じんろう":SYM("spark")+" じんろうじゃない"}</b></div>`).join("")}</div>`}
+ return `<div class="card"><p class="sub">これまでに わかったこと</p>${S.owlLog.map(x=>`<div class="row"><span><small class="sub">${x.d?x.d+"日目の よる":"はじめ"}</small><br><span class="${S.out[x.j]?"gone":""}">${pn(x.j)}</span></span><b>${x.w?ic("liar")+" じんろう":NOTW(0)}</b></div>`).join("")}</div>`}
 // たんけんで あつめた アイテム（その人の ぶんだけ）
 function itemLog(i){
- const a=S.items&&S.items[i];if(!a||!a.length)return"";
+ // かんたんモードでは ださない（見つけた ものは その場で 見せるだけ）
+ const a=S.mode!=="easy"&&S.items&&S.items[i];if(!a||!a.length)return"";
  return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
 function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさが くるよ。</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
 function morning(){
@@ -354,8 +361,9 @@ function voteOrder(list){
  return list.slice().sort((a,b)=>(a-st+n)%n-(b-st+n)%n)}
 // だれが いれたか（いれた人の 色の まると 名前）
 const voters=k=>S.ballots.filter(b=>b.t===k).map(b=>`<span class="vt">${pn(b.f)}</span>`).join("");
-// こうほの ボタンの なかみ: 名前、その下に「◯ひょう（入れた人）」
-const voteLabel=j=>`${pn(j)}<span class="vline"><span class="vc">${S.votes[j]||0}ひょう</span>${S.votes[j]?`<span class="vts vbr">${voters(j)}</span>`:""}</span>`;
+const vdots=k=>S.ballots.filter(b=>b.t===k).map(()=>'<span class="vd"></span>').join("");
+// こうほの ボタンの なかみ: 右上に 票の 数、名前の 下に いれた人（かんたんは 人を ださずに まるだけ）
+const voteLabel=j=>`${S.votes[j]?`<span class="vbadge">${S.votes[j]}</span>`:""}${pn(j)}${S.votes[j]?EZ(`<span class="vwho">${voters(j)}</span>`,`<span class="vdots">${vdots(j)}</span>`):""}`;
 // スマホは テーブルに おいたまま、ひとりずつ じゅんばんに とうひょう（だれが だれに いれたかは みんなに 見える）
 function voteTurn(){
  // さいごの 人が えらんだら、しっとりと「しゅうけい ちゅう…」を 見せて、すこし まってから 自動で けっかへ
@@ -371,10 +379,13 @@ function voteTurn(){
 }
 function tally(){
  const e=Object.entries(S.votes).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]);
- const bars=e.map(([k,v])=>`<div class="row"><span class="vn">${pn(k)}</span><span class="vline"><span class="vc">${v}ひょう</span><span class="vts vbr">${voters(k)}</span></span></div>`).join("");
+ const max=e.length?e[0][1]:0,by=k=>S.ballots.filter(b=>b.t===k);
+ const bars=e.map(([k,v])=>`<div class="rrow${v===max?" top":""}"><span class="rname">${pn(k)}</span><span class="rbar"><span class="rdots">${by(k).map(b=>EZ(dot(b.f),'<span class="vd"></span>')).join("")}</span>${EZ(`<span class="rwho">${by(k).map(b=>esc(nm(b.f))).join("・")}</span>`,"")}</span><span class="rnum">${v}</span></div>`).join("");
  S.bars=bars;const top=e.filter(x=>x[1]===e[0][1]).map(x=>x[0]);
  if(top.length===1)return result(top[0]);
- if(S.cands){S.top=top;return render(`<div class="big">${SYM("dice")}</div><h1>また おなじ ひょう！</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
+ // けっかの 画面なので はかり。サイコロは ルーレットの 画面で だす
+ // かんたんモードは けっせん とうひょうを しないで、すぐ ルーレット
+ if(S.cands||S.mode==="easy"){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
  render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを するよ。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
 }
@@ -425,9 +436,9 @@ const act={
  mode:v=>{readNames();S.mode=v;setup()},
  dec:()=>{readNames();if(S.n>4)S.n--;setup()},
  start:startGame,top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
- peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${SYM("spark")} じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):S.roles[k]==="squirrel"?pairMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
+ peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${NOTW(1)}</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):S.roles[k]==="squirrel"?pairMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
-  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(r.d)}</p>${x?`<p class="sub">${x}</p>`:""}${S.roles[k]==="liar"&&multi()?`<p class="warn">じんろうは 2人とも、<br>ひとりずつ えらんでね。<br>なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
+  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(S.mode==="easy"&&r.e?r.e:r.d)}</p>${x?`<p class="sub">${x}</p>`:""}${S.roles[k]==="liar"&&multi()?`<p class="warn">じんろうは 2人とも、<br>ひとりずつ えらんでね。<br>なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
  hide:()=>reveal(S.k+1),
  turn:nextTurn,
  sel:v=>{S.ch.sel=+v;drawChoose(true)},
