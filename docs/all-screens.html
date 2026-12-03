@@ -86,6 +86,8 @@ p{text-align:center;margin:.5em 0}
 /* けっか はっぴょう: 画面の まんなかに 大きく、ふわっと 大きく なって でる */
 .announce{margin:auto 0;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
 .announce h1{font-size:2.8rem;line-height:1.3;margin:.2em 0}
+/* 行の さいごの 「。」「、」は 右半分が あいて 見えるので、その ぶん つめて まんなかに 見せる */
+.pc{margin-right:-.5em}
 .announce .big{font-size:4.5rem}
 .announce .nar{font-size:1.4rem;font-weight:700;margin:.4em 0}
 .announce.calm{animation:rise 1.4s ease-out both}
@@ -396,12 +398,14 @@ function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:
 //  ゲームが つづく : 「やってくる。」→ よるへ
 //  むらびとの かち : 「やってこない。」→ けっかへ
 //  じんろうの かち : 「やってくる。」→「それどころか…」→「この 森は、じんろうの ものに なった。」→ けっかへ
+// 行の さいごの 「。」「、」を つつむ（.pc で まんなかに よせる）
+const pc=t=>t.replace(/([、。])(?=<br>|$)/g,'<span class="pc">$1</span>');
 function suspense(){
  clearTimeout(S.annT);
- const w=winner(),A=(e,t)=>`<div class="announce"><div class="big">${e}</div><h1>${t}</h1></div>`;
+ const w=winner(),A=(e,t)=>`<div class="announce"><div class="big">${e}</div><h1>${pc(t)}</h1></div>`;
  if(S.mode==="easy")return suspenseEasy(w,A);
  const who=S.voted?`${pn(S.voted.j)} が<br>いなくなった 森に、`:"";
- const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${who}</p><h1>おそろしい<br>よるは…</h1></div>`)];
+ const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${pc(who)}</p><h1>おそろしい<br>よるは…</h1></div>`)];
  if(w==="rabbit")steps.push(()=>render(A(SYM("sun"),"やってこない。")));
  else{
   steps.push(()=>render(A(ic("liar"),"やってくる。"),true));
@@ -416,9 +420,9 @@ function suspense(){
 //  じんろうの かち :「この 森は、じんろうの ものに なっちゃった…」→ けっかへ
 function suspenseEasy(w,A){
  const who=S.voted?`${pn(S.voted.j)} が<br>森を はなれたよ。`:"";
- const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${who}</p><h1>じんろうは<br>まだ いるかな…？</h1></div>`),
+ const steps=[()=>render(`<div class="announce"><div class="big">${SYM("moon")}</div><p class="nar">${pc(who)}</p><h1>じんろうは<br>まだ いるかな…？</h1></div>`),
   w==="rabbit"?()=>render(A(SYM("sun"),"もう じんろうは<br>いないよ！"))
-  :w==="liar"?()=>render(`<div class="announce"><div class="big">${ic("liar")}</div><h1>この 森は、<br>じんろうの<br>ものに<br>なっちゃった…</h1></div>`,true)
+  :w==="liar"?()=>render(`<div class="announce"><div class="big">${ic("liar")}</div><h1>${pc("この 森は、<br>じんろうの<br>ものに<br>なっちゃった…")}</h1></div>`,true)
   :()=>render(A(ic("liar"),"まだ じんろうが<br>いるよ！"),true),
   ()=>w?end():night()];
  let k=0;const next=()=>{steps[k++]();if(k<steps.length)S.annT=setTimeout(next,2000)};next()}
