@@ -58,6 +58,7 @@ p{text-align:center;margin:.5em 0}
 .chip{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.9rem}
 .plist{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:6px 0 10px}
 .gone{opacity:.45;text-decoration:line-through}
+.warn{color:#d64535;font-weight:700;font-size:.9rem}
 .gone small{display:inline-block;margin-left:4px;font-size:.7rem;text-decoration:none}
 .rw{padding:14px;text-align:center;font-size:1.2rem;min-height:1.6em;opacity:.35}
 .rw.mid{opacity:1;font-size:1.7rem;font-weight:700;background:var(--hi);border-top:3px solid var(--main);border-bottom:3px solid var(--main)}
@@ -94,7 +95,7 @@ p{text-align:center;margin:.5em 0}
 <body>
 <div id="app"></div>
 <script>
-const COLORS=[["あか","#e74c3c"],["あお","#3b82f6"],["きいろ","#f1c40f"],["みどり","#27ae60"],["むらさき","#9b59b6"],["オレンジ","#f39c12"],["ちゃいろ","#8d6e63"],["ピンク","#ff7eb6"],["みずいろ","#4dd0e1"]];
+const COLORS=[["あか","#e74c3c"],["あお","#3b82f6"],["きいろ","#f1c40f"],["みどり","#27ae60"],["むらさき","#9b59b6"],["オレンジ","#f39c12"],["ちゃいろ","#8d6e63"],["ピンク","#ff7eb6"],["みずいろ","#4dd0e1"],["はいいろ","#95a5a6"],["くろ","#2c3e50"],["きみどり","#a5d63f"]];
 // さいしょに いれておく なまえ（5人目までは 色に あわせた 苗字。6人目からは 空欄で、みんなが じぶんで いれる）
 const DEF_NAMES=["あかし","あおみね","きせ","みどりま","むらさきばら"];
 const ROLES={
@@ -103,29 +104,31 @@ owl:{n:"うらないフクロウ",d:"はじめに、じんろうじゃない人�
 fox:{n:"うらぎりキツネ",d:"じんろうの みかただよ。ひるは うそを ついて、みんなを まどわせてね。じんろうが かったら、キツネも かち！",x:{owl:"（フクロウに しらべられても「じんろうじゃない」と でるよ）"}},
 dog:{n:"まもりイヌ",d:"よるに じぶん いがいの ひとりを まもるよ。まもられた人は、たべられないよ。でも、おなじ人を 2日 つづけては まもれないよ。"},
 medium:{n:"れいばいクロネコ",d:"ひるの とうひょうで 森を はなれた人が、じんろうだったか どうかを、その よるに しることが できるよ。",x:{fox:"（キツネは じんろうじゃないので「じんろうじゃなかった」と でるよ）"}},
+squirrel:{n:"なかよしリス",d:"なかよしリスどうしは、おたがいに むらびとの なかまだと わかるよ。とくべつな力は ないけど、なかまと いっしょに じんろうを 見つけてね！"},
 rabbit:{n:"むらびとウサギ",d:"とくべつな力は ないよ。はなしあいと とうひょうで、じんろうを 見つけてね！"}};
 // どうぶつの アイコン（SVG）。かたちは 共通で、色は モードで かえる
 // かんたん: まるい ステッカー（ふちどり・あかるい色・ほっぺ） / ふつう: フラット（ふちどり なし・森の色）
 const ICON=(()=>{
  const H=["b",'<circle cx="50" cy="58" r="32"/>'],E=[["e",'<circle cx="38" cy="56" r="4.5"/>'],["e",'<circle cx="62" cy="56" r="4.5"/>'],["g",'<circle cx="39.5" cy="54.5" r="1.5"/>'],["g",'<circle cx="63.5" cy="54.5" r="1.5"/>']],
   C=[["c",'<ellipse cx="29" cy="68" rx="5" ry="3"/>'],["c",'<ellipse cx="71" cy="68" rx="5" ry="3"/>']];
- // b:からだ b2:イヌの耳 l:あかるい ところ i:耳の中など e:目 p:ひとみ g:目の ひかり c:ほっぺ n:はな a:くちばし s:線 w:ひげ
+ // b:からだ b2:イヌの耳 l:あかるい ところ i:耳の中など e:目 p:ひとみ g:目の ひかり c:ほっぺ n:はな a:くちばし s:線 w:ひげ t:リスの まえば
  const P={
   liar:[["b",'<polygon points="20,44 27,6 48,30"/>'],["b",'<polygon points="80,44 73,6 52,30"/>'],H,["i",'<polygon points="27,36 30,16 41,30"/>'],["i",'<polygon points="73,36 70,16 59,30"/>'],["l",'<ellipse cx="50" cy="73" rx="16" ry="12"/>'],...C,...E,["s",'<path d="M30 46 L44 51 M70 46 L56 51"/>'],["n",'<ellipse cx="50" cy="67" rx="5.5" ry="3.8"/>'],["s",'<path d="M50 70 V74 M44 76 Q50 80 56 76"/>']],
   fox:[["b",'<polygon points="18,46 22,8 46,30"/>'],["b",'<polygon points="82,46 78,8 54,30"/>'],H,["l",'<polygon points="25,38 26,18 39,30"/>'],["l",'<polygon points="75,38 74,18 61,30"/>'],["l",'<path d="M19 62 Q36 58 50 82 Q64 58 81 62 Q78 88 50 90 Q22 88 19 62 Z"/>'],...C,...E,["n",'<ellipse cx="50" cy="73" rx="4.5" ry="3.2"/>']],
   owl:[["b",'<polygon points="22,42 20,12 42,30"/>'],["b",'<polygon points="78,42 80,12 58,30"/>'],H,["l",'<circle cx="37" cy="56" r="13"/>'],["l",'<circle cx="63" cy="56" r="13"/>'],...C,["e",'<circle cx="37" cy="56" r="6"/>'],["e",'<circle cx="63" cy="56" r="6"/>'],["g",'<circle cx="39" cy="54" r="2"/>'],["g",'<circle cx="65" cy="54" r="2"/>'],["a",'<polygon points="45,65 55,65 50,75"/>']],
   dog:[H,["b2",'<ellipse cx="21" cy="50" rx="10" ry="21" transform="rotate(22 21 50)"/>'],["b2",'<ellipse cx="79" cy="50" rx="10" ry="21" transform="rotate(-22 79 50)"/>'],["l",'<ellipse cx="50" cy="73" rx="15" ry="11"/>'],...C,...E,["n",'<ellipse cx="50" cy="67" rx="6" ry="4.5"/>'],["s",'<path d="M50 71 V75 M44 77 Q50 81 56 77"/>']],
   medium:[["b",'<polygon points="20,44 25,10 46,30"/>'],["b",'<polygon points="80,44 75,10 54,30"/>'],H,["i",'<polygon points="27,37 28,20 39,30"/>'],["i",'<polygon points="73,37 72,20 61,30"/>'],...C,["e",'<ellipse cx="38" cy="56" rx="6.5" ry="7"/>'],["e",'<ellipse cx="62" cy="56" rx="6.5" ry="7"/>'],["p",'<ellipse cx="38" cy="56" rx="2.2" ry="5.5"/>'],["p",'<ellipse cx="62" cy="56" rx="2.2" ry="5.5"/>'],["i",'<polygon points="46,66 54,66 50,70.5"/>'],["w",'<path d="M44 74 Q47 77 50 73 Q53 77 56 74 M20 66 H33 M21 72 L33 70 M80 66 H67 M79 72 L67 70"/>']],
+  squirrel:[["b",'<polygon points="22,44 25,8 45,30"/>'],["b",'<polygon points="78,44 75,8 55,30"/>'],H,["i",'<polygon points="28,37 28,19 39,30"/>'],["i",'<polygon points="72,37 72,19 61,30"/>'],["l",'<ellipse cx="29" cy="67" rx="11" ry="9"/>'],["l",'<ellipse cx="71" cy="67" rx="11" ry="9"/>'],["l",'<ellipse cx="50" cy="73" rx="12" ry="10"/>'],...C,...E,["n",'<ellipse cx="50" cy="66" rx="4" ry="3"/>'],["s",'<path d="M50 69 V72 M45 73 Q47.5 76 50 72 Q52.5 76 55 73"/>'],["t",'<rect x="47" y="74" width="6" height="6" rx="1.2"/>']],
   rabbit:[["b",'<ellipse cx="37" cy="22" rx="8.5" ry="21"/>'],["b",'<ellipse cx="63" cy="22" rx="8.5" ry="21"/>'],H,["i",'<ellipse cx="37" cy="22" rx="4" ry="15"/>'],["i",'<ellipse cx="63" cy="22" rx="4" ry="15"/>'],...C,...E,["i",'<ellipse cx="50" cy="66" rx="4" ry="3"/>'],["s",'<path d="M50 69 V72 M45 74 Q47.5 77 50 72 Q52.5 77 55 74"/>']]};
  // [からだ, あかるい ところ, 耳の中など, イヌの耳]
- const COL={easy:{liar:["#8b95a5","#e6e9ef","#c9cfd9"],fox:["#ef8a3a","#fff6ec"],owl:["#9a6b45","#f3e3c8"],dog:["#e9c49a","#fff5e8","","#8b5a3c"],medium:["#34324a","","#e89bb0"],rabbit:["#f6f2ec","","#f6b8c8"]},
-  normal:{liar:["#6f7b8c","#d3d8df","#a9b1bd"],fox:["#c9703a","#efe3d4"],owl:["#7d5a3e","#e2cfb0"],dog:["#cfae88","#f1e6d8","","#6e4a33"],medium:["#2e2d3c","","#c98a9b"],rabbit:["#e8e1d6","","#dca3b1"]}};
+ const COL={easy:{liar:["#8b95a5","#e6e9ef","#c9cfd9"],fox:["#ef8a3a","#fff6ec"],owl:["#9a6b45","#f3e3c8"],dog:["#e9c49a","#fff5e8","","#8b5a3c"],medium:["#34324a","","#e89bb0"],squirrel:["#b5562f","#f7e3c6","#e8a070"],rabbit:["#f6f2ec","","#f6b8c8"]},
+  normal:{liar:["#6f7b8c","#d3d8df","#a9b1bd"],fox:["#c9703a","#efe3d4"],owl:["#7d5a3e","#e2cfb0"],dog:["#cfae88","#f1e6d8","","#6e4a33"],medium:["#2e2d3c","","#c98a9b"],squirrel:["#9a5434","#ecd8bc","#c98d5e"],rabbit:["#e8e1d6","","#dca3b1"]}};
  const K="#3b2f2a";
  const ST={easy:(r,c)=>({b:`fill="${c[0]}" stroke="${K}" stroke-width="3" stroke-linejoin="round"`,b2:`fill="${c[3]}" stroke="${K}" stroke-width="3"`,l:`fill="${c[1]}"`,i:`fill="${c[2]}"`,c:`fill="#ff8a9a" opacity=".55"`,
    e:`fill="${r==="medium"?"#f4d35e":"#2b2420"}"`,p:`fill="#1a1820"`,g:`fill="#fff"`,n:`fill="#2b2420"`,a:`fill="#f2a33a" stroke="${K}" stroke-width="2" stroke-linejoin="round"`,
-   s:`fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"`,w:`fill="none" stroke="#c9c6dc" stroke-width="1.8" stroke-linecap="round"`}),
+   s:`fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"`,w:`fill="none" stroke="#c9c6dc" stroke-width="1.8" stroke-linecap="round"`,t:`fill="#fff" stroke="${K}" stroke-width="1.6"`}),
   normal:(r,c)=>({b:`fill="${c[0]}"`,b2:`fill="${c[3]}"`,l:`fill="${c[1]}"`,i:`fill="${c[2]}"`,e:`fill="${r==="medium"?"#e3c25a":"#2a2520"}"`,p:`fill="#15141c"`,n:`fill="#2a2520"`,a:`fill="#d9903a"`,
-   s:`fill="none" stroke="#2a2520" stroke-width="2.4" stroke-linecap="round" opacity=".75"`,w:`fill="none" stroke="#8f8ca6" stroke-width="1.6" stroke-linecap="round"`})};
+   s:`fill="none" stroke="#2a2520" stroke-width="2.4" stroke-linecap="round" opacity=".75"`,w:`fill="none" stroke="#8f8ca6" stroke-width="1.6" stroke-linecap="round"`,t:`fill="#fbf6ec" stroke="#2a2520" stroke-width="1" stroke-opacity=".6"`})};
  return r=>{const m=S.mode==="easy"?"easy":"normal",at=ST[m](r,COL[m][r]);
   return `<svg class="ic" viewBox="0 0 100 100" aria-hidden="true">${P[r].map(([k,el])=>at[k]?el.replace(/^<(\w+) /,`<$1 ${at[k]} `):"").join("")}</svg>`}})();
 const ic=r=>ICON(r);
@@ -162,6 +165,10 @@ const app=document.getElementById("app");
 const S={n:5,mode:"normal",names:[],roles:[],out:[],nt:false};
 // かんたんモード（小学校 ていがくねん むけ）の ときは b、ふつうの ときは a
 const EZ=(a,b)=>S.mode==="easy"?b:a;
+// 10人から（ふつうモード）: じんろうは 1ぴきずつ ひとりを えらべる（よるに 2人 いなくなることも ある）
+const multi=()=>S.mode!=="easy"&&S.n>=10;
+// よるに 森を たんけんする やくわり（タップの かいすうを そろえて、しょうたいが ばれないように）
+const EXP=r=>r==="rabbit"||r==="fox"||r==="medium"||r==="squirrel";
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dot=i=>`<span class="dot" style="background:${COLORS[i][1]}"></span>`;
 const nm=i=>S.names[i]||COLORS[i][0]; // 空欄の ときは 色の 名前で よぶ
@@ -180,17 +187,17 @@ function setup(){
  render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ"}</p>
  <p class="sub">${EZ("森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！","森の どうぶつの なかに、どうぶつの ふりをした じんろうが いるよ。はなしあって、見つけよう！")}</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
- ${roleChips(recRoles())}
+ ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 1ぴきずつ ひとりを えらべるよ。よるに 2人 いなくなることも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
  <button class="btn" data-a="start">はじめる</button>`);
 }
 // にんずうと モードで きまる やくわり
-// ふつう: 8人から じんろう2ひき。イヌは いつも いる。キツネは 5〜7人と 9人。クロネコは 8人から
+// ふつう: 8人から じんろう2ひき。イヌは いつも いる。キツネは 5〜7人と 9人から。クロネコは 8人から。リスは 10〜11人で 2ひき、12人で 3びき
 // （5人は 🐺🦉🐶🦊🐰。キツネで じんろうがわが つよく なるぶん、イヌで むらびとがわも つよく する）
 // かんたん: どの 人数でも じんろう1・うらない1・ほかは むらびと
-function recRoles(){const r=["liar","owl"];if(S.mode!=="easy"){if(S.n>=8)r.push("liar");r.push("dog");if((S.n>=5&&S.n<=7)||S.n>=9)r.push("fox");if(S.n>=8)r.push("medium")}while(r.length<S.n)r.push("rabbit");return r}
-function roleChips(r){return `<div class="chips">${["liar","fox","owl","dog","medium","rabbit"].map(k=>[k,r.filter(x=>x===k).length]).filter(([,c])=>c).map(([k,c])=>`<span class="chip">${ic(k)} ${ROLES[k].n} ×${c}</span>`).join("")}</div>`}
+function recRoles(){const r=["liar","owl"];if(S.mode!=="easy"){if(S.n>=8)r.push("liar");r.push("dog");if((S.n>=5&&S.n<=7)||S.n>=9)r.push("fox");if(S.n>=8)r.push("medium");if(S.n>=10)r.push("squirrel","squirrel");if(S.n>=12)r.push("squirrel")}while(r.length<S.n)r.push("rabbit");return r}
+function roleChips(r){return `<div class="chips">${["liar","fox","owl","dog","medium","squirrel","rabbit"].map(k=>[k,r.filter(x=>x===k).length]).filter(([,c])=>c).map(([k,c])=>`<span class="chip">${ic(k)} ${ROLES[k].n} ×${c}</span>`).join("")}</div>`}
 function startGame(){
  readNames();
  const r=recRoles();
@@ -217,19 +224,19 @@ function nightView(i,wpx,wbx){
  const role=S.roles[i];
  // ウサギ・キツネ・クロネコは 森を たんけん（タップの かいすうを そろえて、しょうたいが ばれないように）
  const ex="もりを たんけん！<br>いく ばしょを えらんでね";
- const msg=eat({liar:"たべる人を えらんでね",owl:"しらべる人を えらんでね",dog:"まもる人を えらんでね",rabbit:ex,fox:ex,medium:ex}[role]);
+ const msg=eat({liar:"たべる人を えらんでね",owl:"しらべる人を えらんでね",dog:"まもる人を えらんでね",rabbit:ex,fox:ex,medium:ex,squirrel:ex}[role]);
  // イヌは じぶんと、まえの よるに まもった人を えらべない
  const lg=role==="dog"&&S.lastGuard!=null&&!S.out[S.lastGuard]?S.lastGuard:null;
  // じんろうは なかまの じんろうを えらべない
- const rb=role==="rabbit"||role==="fox"||role==="medium",cands=rb?[0,1,2,3]:alive().filter(j=>j!==i&&j!==lg&&!(role==="liar"&&S.roles[j]==="liar"));
+ const rb=EXP(role),cands=rb?[0,1,2,3]:alive().filter(j=>j!==i&&j!==lg&&!(role==="liar"&&S.roles[j]==="liar"));
  // 2ひきめの じんろうには、1ぴきめが えらんだ人を おしえる（そのままか、えらびなおして 2ひきめが さいしゅう けってい）
  const wp=role!=="liar"?null:wpx!==undefined?wpx:S.acts.kill!==undefined?S.acts.kill:null,wb=wbx!==undefined?wbx:S.acts.wb;
- const wn=role==="liar"?wolfMates(i)+(wp!=null?`<p class="res">なかまの ${pn(wb)} は<br><b>${pn(wp)}</b> を えらんだよ</p><p class="sub">そのままで いいなら「この人にする」。<br>ちがう人に したいなら、えらびなおしてね。<br>きみが えらんだ人に きまるよ。</p>`:""):"";
+ const wn=role==="liar"?wolfMates(i)+(wp!=null?`<p class="res">なかまの ${pn(wb)} は<br><b>${pn(wp)}</b> を えらんだよ</p>${multi()?`<p class="sub">おなじ人でも、ちがう人でも いいよ。<br>きみも ひとり えらんでね。</p>`:`<p class="sub">そのままで いいなら「この人にする」。<br>ちがう人に したいなら、えらびなおしてね。<br>きみが えらんだ人に きまるよ。</p>`}`:""):"";
  const note=lg!=null?`<p class="sub">${pn(lg)} は きのう まもったので、きょうは まもれないよ</p>`:role==="owl"?owlLog():rb?`<p class="sub">${EZ("たんけんは ゲームの かちまけには かんけい ないよ。<br>森の アイテムを あつめてみよう！","たんけんは あそびだよ。<br>森の たからものを あつめてね！")}</p>${itemLog(i)}`:wn;
- return {role,rb,cands,wp,head:`<div class="big">${ic(role)}</div><h2>${pn(i)}</h2><p>${msg}</p>${note}`,lab:rb?j=>SYM(PLACES[j][0])+" "+PLACES[j][1]:null}}
+ return {role,rb,cands,wp,head:`<div class="big">${ic(role)}</div><h2>${pn(i)}</h2>${role==="squirrel"?pairMates(i):""}<p>${msg}</p>${note}`,lab:rb?j=>SYM(PLACES[j][0])+" "+PLACES[j][1]:null}}
 // けっかの 画面（it: 見つけた アイテム。preview の ときは きろくを のこさない）
 function resultHtml(i,j,it,preview){
- const role=S.roles[i],rb=role==="rabbit"||role==="fox"||role==="medium",f=rb?PLACES[j]:null;
+ const role=S.roles[i],rb=EXP(role),f=rb?PLACES[j]:null;
  // クロネコは、さがす画面は ウサギと おなじ。れいばいの けっかは さいごの 画面で 見せる
  // クロネコは れいばいの けっかが 主役。たんけんの けっかは 投票の「じぶんの カード」と おなじ ひかえめな カードに する
  const res=role==="medium"?`<div class="pl self item">${SYM(f[0])} ${f[1]}で <b>${it}</b> を 見つけたよ</div>${mediumInfo(preview)}`
@@ -238,14 +245,15 @@ function resultHtml(i,j,it,preview){
 function turn(i){
  const v=nightView(i);
  choose(i,v.head,v.cands,j=>{
-  if(v.role==="liar"){S.acts.kill=j;S.acts.wb=i}
+  if(v.role==="liar"){if(multi())(S.acts.kills=S.acts.kills||[]).push(j);S.acts.kill=j;S.acts.wb=i}
   if(v.role==="dog"){S.acts.guard=j;S.lastGuard=j}
   if(v.role==="owl")S.owlLog.push({d:S.day,j,w:S.roles[j]==="liar"});
   const it=v.rb?PLACES[j][2][Math.floor(Math.random()*3)]:null;
   if(v.rb)(S.items[i]=S.items[i]||[]).push({d:S.day,p:PLACES[j][0],it});
   render(resultHtml(i,j,it),true);setTall(S.tallR);
  },true,v.lab);
- if(v.wp!=null){S.ch.sel=v.wp;drawChoose(true)}
+ // 8〜9人は なかまの えらびを はじめから えらんだ じょうたいに する（10人からは ひとりずつ えらぶので しない）
+ if(v.wp!=null&&!multi()){S.ch.sel=v.wp;drawChoose(true)}
 }
 // よるの はじめに、こんやの ばんの 人 ぜんいんの「えらぶ画面」と「けっかの画面」を 見えない うちに 作って たかさを はかる。
 // えらびかたで ながさが かわる ところは、いちばん ながく なる ばあいで はかる。
@@ -272,6 +280,11 @@ function wolfMates(i,big){
  const m=[...Array(S.n).keys()].filter(j=>j!==i&&S.roles[j]==="liar");if(!m.length)return"";
  const ns=m.map(j=>S.out[j]?`<span class="gone">${pn(j)}</span>`:pn(j)).join("　");
  return big?`<p class="res">${ic("liar")} なかまの じんろうは<br><b>${ns}</b></p>`:`<p class="sub">${ic("liar")} なかまの じんろう：${ns}</p>`}
+// なかよしリスの なかま（じぶん いがいの リス）。いなくなった なかまは とりけし線
+function pairMates(i,big){
+ const m=[...Array(S.n).keys()].filter(j=>j!==i&&S.roles[j]==="squirrel");if(!m.length)return"";
+ const ns=m.map(j=>S.out[j]?`<span class="gone">${pn(j)}</span>`:pn(j)).join("　");
+ return big?`<p class="res">${ic("squirrel")} なかよしの なかまは<br><b>${ns}</b></p>`:`<p class="sub">${ic("squirrel")} なかよしの なかま：${ns}</p>`}
 // れいばいクロネコ: その日の とうひょうで 森を はなれた人が じんろうだったかを しる（たんけんの あとの 画面で 見せる）
 function mediumInfo(preview){
  const v=S.voted;
@@ -290,11 +303,15 @@ function itemLog(i){
  return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
 function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさが くるよ。</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
 function morning(){
- const{kill,guard}=S.acts;let msg;
- // だれも たべられないのは、まもりイヌが まもったときだけ なので、そう つたえる（だれを まもったかは いわない）
- if(kill===undefined)msg="ゆうべは、だれも たべられなかったよ。";
- else if(kill===guard)msg=ic("dog")+" ゆうべは まもりイヌの おかげで、<br>だれも たべられなかったよ！";
- else{S.out[kill]=true;S.why[kill]="n";S.lastOut=kill;msg=`${pn(kill)} が たべられちゃった…`}
+ const{kill,guard,kills}=S.acts;let msg;
+ // ねらわれた人（10人からは じんろう 1ぴきずつ。おなじ人なら 1人）と、そのうち まもられなかった人
+ const tg=multi()?[...new Set(kills||[])]:kill===undefined?[]:[kill],gone=tg.filter(t=>t!==guard);
+ gone.forEach(t=>{S.out[t]=true;S.why[t]="n";S.lastOut=t});
+ // まもりイヌが まもれたときは、そう つたえる（だれを まもったかは いわない）
+ if(!tg.length)msg="ゆうべは、だれも たべられなかったよ。";
+ else if(!gone.length)msg=ic("dog")+" ゆうべは まもりイヌの おかげで、<br>だれも たべられなかったよ！";
+ else if(gone.length<tg.length)msg=`${pn(gone[0])} が たべられちゃった…<br>${ic("dog")} でも、まもりイヌの おかげで、<br>もう ひとりは たすかったよ！`;
+ else msg=`${gone.map(pn).join(" と ")} が たべられちゃった…`;
  render(`<div class="big">${SYM("sun")}</div><h1>あさになったよ</h1><p>${eat(msg)}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
 }
 function roster(){
@@ -302,7 +319,7 @@ function roster(){
  S.out.forEach((o,i)=>{if(o)w[S.why[i]]++});
  const ps=[...Array(S.n).keys()].map(i=>S.out[i]?`<span class="gone">${pn(i)}</span>`:`<span>${pn(i)}</span>`).join("");
  const dec=S.day>1?`<p class="res">はじめは ${S.n}人 → いまは ${alive().length}人</p><p class="sub">へった人の やくわりは ひみつだよ</p>`:"";
- return `<div class="card"><p class="sub">この ゲームの やくわり（ぜんぶで ${S.n}人）</p>${roleChips(S.roles)}<p class="sub">のこっている人</p><div class="plist">${ps}</div>${dec}</div>`}
+ return `<div class="card"><p class="sub">この ゲームの やくわり（ぜんぶで ${S.n}人）</p>${roleChips(S.roles)}${multi()?`<p class="warn">よるに 2人 いなくなることも あるよ</p>`:""}<p class="sub">のこっている人</p><div class="plist">${ps}</div>${dec}</div>`}
 function dayIntro(){render(`<div class="big">${SYM("sun")}</div><h1>${S.day}日目の ひる</h1><p>みんなで あつまってね。</p><button class="btn" data-a="discuss">はなしあいを はじめる</button>`)}
 function discuss(){
  let t=180;
@@ -395,9 +412,9 @@ const act={
  mode:v=>{readNames();S.mode=v;setup()},
  dec:()=>{readNames();if(S.n>4)S.n--;setup()},
  start:startGame,top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
- peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${SYM("spark")} じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
+ peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${SYM("spark")} じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):S.roles[k]==="squirrel"?pairMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
-  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(r.d)}${x}</p>${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
+  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(r.d)}${x}</p>${S.roles[k]==="liar"&&multi()?`<p class="warn">じんろうは 1ぴきずつ ひとりを えらべるよ。なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
  hide:()=>reveal(S.k+1),
  turn:nextTurn,
  sel:v=>{S.ch.sel=+v;drawChoose(true)},
