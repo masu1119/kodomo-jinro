@@ -69,16 +69,15 @@ p{text-align:center;margin:.5em 0}
 .vbadge{position:absolute;top:-10px;right:-8px;min-width:32px;height:32px;box-sizing:border-box;padding:0 8px;border-radius:16px;background:#e74c3c;color:#fff;font-weight:700;font-size:1.15rem;line-height:32px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .vwho{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;margin-top:4px;font-size:.75rem;font-weight:400;line-height:1.5}
 .vt{white-space:nowrap}
-.vwho .dot,.rdots .dot{width:12px;height:12px;margin-right:3px}
+.vwho .dot,.rdots .dot,.vdots .dot{width:12px;height:12px;margin-right:3px}
 .vdots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
-.vd{display:inline-block;width:13px;height:13px;border-radius:50%;background:#f39c12;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.3);box-sizing:border-box}
 /* とうひょうの けっか: おおい じゅんの ぼうグラフ。1ひょう 1つの まる、右に 大きな 数、いちばん おおい 人に 色 */
 .rrow{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px}
 .rrow.top{background:var(--hi)} /* ダークモードでも 字が 見えるように、テーマの 色を つかう */
 .rname{flex:0 0 38%;min-width:0;text-align:left}
 .rbar{flex:1;min-width:0;text-align:left}
 .rdots{display:flex;flex-wrap:wrap;gap:4px}
-.rdots .dot{margin:0}
+.rdots .dot,.vdots .dot{margin:0}
 .rwho{display:block;font-size:.7rem;color:var(--sub);line-height:1.3;margin-top:2px}
 .rnum{flex:0 0 auto;font-size:1.6rem;font-weight:700;min-width:1.4em;text-align:right}
 /* じぶんの カード: ほかの人と おなじ 形だけど、ひかえめな 色で 小さく、ふちは 点線で、えらべない（色の まるは そのまま） */
@@ -353,8 +352,8 @@ function voteOrder(list){
  return list.slice().sort((a,b)=>(a-st+n)%n-(b-st+n)%n)}
 // だれが いれたか（いれた人の 色の まると 名前）
 const voters=k=>S.ballots.filter(b=>b.t===k).map(b=>`<span class="vt">${pn(b.f)}</span>`).join("");
-const vdots=k=>S.ballots.filter(b=>b.t===k).map(()=>'<span class="vd"></span>').join("");
-// こうほの ボタンの なかみ: 右上に 票の 数、名前の 下に いれた人（かんたんは 人を ださずに まるだけ）
+const vdots=k=>S.ballots.filter(b=>b.t===k).map(b=>dot(b.f)).join("");
+// こうほの ボタンの なかみ: 右上に 票の 数、名前の 下に いれた人（かんたんは 名前を ださずに、いれた人の 色の まるだけ）
 const voteLabel=j=>`${S.votes[j]?`<span class="vbadge">${S.votes[j]}</span>`:""}${pn(j)}${S.votes[j]?EZ(`<span class="vwho">${voters(j)}</span>`,`<span class="vdots">${vdots(j)}</span>`):""}`;
 // スマホは テーブルに おいたまま、ひとりずつ じゅんばんに とうひょう（だれが だれに いれたかは みんなに 見える）
 function voteTurn(){
@@ -372,7 +371,7 @@ function voteTurn(){
 function tally(){
  const e=Object.entries(S.votes).map(([k,v])=>[+k,v]).sort((a,b)=>b[1]-a[1]);
  const max=e.length?e[0][1]:0,by=k=>S.ballots.filter(b=>b.t===k);
- const bars=e.map(([k,v])=>`<div class="rrow${v===max?" top":""}"><span class="rname">${pn(k)}</span><span class="rbar"><span class="rdots">${by(k).map(b=>EZ(dot(b.f),'<span class="vd"></span>')).join("")}</span>${EZ(`<span class="rwho">${by(k).map(b=>esc(nm(b.f))).join("・")}</span>`,"")}</span><span class="rnum">${v}</span></div>`).join("");
+ const bars=e.map(([k,v])=>`<div class="rrow${v===max?" top":""}"><span class="rname">${pn(k)}</span><span class="rbar"><span class="rdots">${by(k).map(b=>dot(b.f)).join("")}</span>${EZ(`<span class="rwho">${by(k).map(b=>esc(nm(b.f))).join("・")}</span>`,"")}</span><span class="rnum">${v}</span></div>`).join("");
  S.bars=bars;const top=e.filter(x=>x[1]===e[0][1]).map(x=>x[0]);
  if(top.length===1)return result(top[0]);
  // けっかの 画面なので はかり。サイコロは ルーレットの 画面で だす
