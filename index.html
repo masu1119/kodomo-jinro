@@ -453,7 +453,7 @@ function help(){
  const rs=S.mode==="easy"?["liar","owl","rabbit"]:["liar","owl","dog","fox","medium","squirrel","rabbit"];
  render(`<div class="big">${SYM("tree")}</div><h1>あそびかた</h1>
  <div class="card"><h2 class="hh">ストーリー</h2><p>${story}</p></div>
- <div class="card"><h2 class="hh">ゲームの ながれ</h2><ol class="hl">${flow.map((t,k)=>`<li><span class="hn">${k+1}</span><span>${t}</span></li>`).join("")}</ol></div>
+ <div class="card"><h2 class="hh">ゲームの ながれ</h2><ol class="hl">${flow.map((t,k)=>`<li><span class="hn">${k+1}</span><span>${t}</span></li>`).join("")}</ol><p class="sub">はじめから やりなおしたく なったら、<br>ブラウザを さいよみこみ してね。<br>なまえは きえないよ。</p></div>
  <div class="card"><h2 class="hh">やくわり</h2><ul class="hl">${rs.map(k=>`<li>${ic(k)}<span><b>${ROLES[k].n}</b><small>${eat(D[k])}</small></span></li>`).join("")}</ul></div>
  <button class="btn" data-a="top">さいしょに もどる</button>`)}
 
