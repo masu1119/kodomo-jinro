@@ -13,6 +13,8 @@ body.night,.phone.night{--bg:#1a1c3e;--card:#2a2d5c;--ink:#f1efff;--sub:#b9b7e6;
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:18px;line-height:1.6;transition:background .5s,color .5s}
+/* ことばの とちゅうで おりかえさない（スペースの ところで おりかえす）。ながい 名前だけは はみださないように おる */
+body{word-break:keep-all;overflow-wrap:anywhere}
 #app{max-width:520px;margin:0 auto;padding:20px 16px 18vh;box-sizing:border-box;display:flex;flex-direction:column;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #app>*:not(.btn)+.btn{margin-top:auto}
 #app.p0{padding-bottom:14vh}
@@ -59,8 +61,6 @@ p{text-align:center;margin:.5em 0}
 .plist{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:6px 0 10px}
 .gone{opacity:.45;text-decoration:line-through}
 .warn{color:#d64535;font-weight:700;font-size:.9rem}
-/* やくわりの せつめい: 1ぎょうずつ かいぎょう。ことばの とちゅうで おりかえさない */
-.rd{word-break:keep-all}
 .gone small{display:inline-block;margin-left:4px;font-size:.7rem;text-decoration:none}
 .rw{padding:14px;text-align:center;font-size:1.2rem;min-height:1.6em;opacity:.35}
 .rw.mid{opacity:1;font-size:1.7rem;font-weight:700;background:var(--hi);border-top:3px solid var(--main);border-bottom:3px solid var(--main)}
@@ -200,9 +200,9 @@ function drawChoose(keep){const c=S.ch;render(chooseHtml(c.head,c.cands,c.lab,c.
 function setup(){
  while(S.names.length<COLORS.length)S.names.push(DEF_NAMES[S.names.length]||"");
  render(`<div class="big ttl">${SYM("tree")}${ic("liar")}${ic("owl")}${ic("dog")}${ic("rabbit")}${SYM("tree")}</div><h1>こどもじんろう</h1><p class="subt">${S.mode==="easy"?"じんろうを 見つけよう！":"じんろうを 見つけだせ"}</p>
- <p class="sub">${EZ("森のどうぶつの 中に、じんろうが まぎれているよ。はなしあって、見つけだそう！","森の どうぶつの なかに、どうぶつの ふりをした じんろうが いるよ。はなしあって、見つけよう！")}</p>
+ <p class="sub">${EZ("森のどうぶつの 中に、<br>じんろうが まぎれているよ。<br>はなしあって、見つけだそう！","森の どうぶつの なかに、<br>どうぶつの ふりをした じんろうが いるよ。<br>はなしあって、見つけよう！")}</p>
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
- ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 1ぴきずつ ひとりを えらべるよ。あさに なったら 2人 いなくなっている ことも あるよ。</p>`:""}
+ ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 1ぴきずつ<br>ひとりを えらべるよ。<br>あさに なったら 2人 いなくなっている<br>ことも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
  <button class="btn" data-a="start">はじめる</button>`);
@@ -225,7 +225,7 @@ function reveal(k){
 }
 function night(){
  S.acts={};S.q=alive();S.qi=0;
- render(`<div class="big">${SYM("moon")}</div><h1>${S.day}日目の よる</h1><p>みんな、目を とじてね。<br>ひとりずつ スマホ（タブレット）を うけとって、じぶんの ばんに えらぼう。</p><button class="btn" data-a="turn">はじめる</button>`,true);
+ render(`<div class="big">${SYM("moon")}</div><h1>${S.day}日目の よる</h1><p>みんな、目を とじてね。<br>ひとりずつ スマホ（タブレット）を<br>うけとって、じぶんの ばんに えらぼう。</p><button class="btn" data-a="turn">はじめる</button>`,true);
  measureNight();
 }
 function nextTurn(){
@@ -334,7 +334,7 @@ function roster(){
  S.out.forEach((o,i)=>{if(o)w[S.why[i]]++});
  const ps=[...Array(S.n).keys()].map(i=>S.out[i]?`<span class="gone">${pn(i)}</span>`:`<span>${pn(i)}</span>`).join("");
  const dec=S.day>1?`<p class="res">はじめは ${S.n}人 → いまは ${alive().length}人</p><p class="sub">へった人の やくわりは ひみつだよ</p>`:"";
- return `<div class="card"><p class="sub">この ゲームの やくわり（ぜんぶで ${S.n}人）</p>${roleChips(S.roles)}${multi()?`<p class="warn">あさに なったら 2人 いなくなっている ことも あるよ</p>`:""}<p class="sub">のこっている人</p><div class="plist">${ps}</div>${dec}</div>`}
+ return `<div class="card"><p class="sub">この ゲームの やくわり（ぜんぶで ${S.n}人）</p>${roleChips(S.roles)}${multi()?`<p class="warn">あさに なったら 2人 いなくなっている<br>ことも あるよ</p>`:""}<p class="sub">のこっている人</p><div class="plist">${ps}</div>${dec}</div>`}
 function dayIntro(){render(`<div class="big">${SYM("sun")}</div><h1>${S.day}日目の ひる</h1><p>みんなで あつまってね。</p><button class="btn" data-a="discuss">はなしあいを はじめる</button>`)}
 function discuss(){
  let t=180;
@@ -378,9 +378,9 @@ function tally(){
  if(top.length===1)return result(top[0]);
  if(S.cands){S.top=top;return render(`<div class="big">${SYM("dice")}</div><h1>また おなじ ひょう！</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
- render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、のこりの 人で<br>けっせん とうひょうを するよ。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
+ render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを するよ。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
 }
-function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">${SYM("tree")}</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${EZ(`${pn(w)} は 森を はなれることに なったよ。`,`${pn(w)} は 森を はなれるよ。<br>ここからは 見ているだけに なるよ。`)}</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
+function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">${SYM("tree")}</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${EZ(`${pn(w)} は<br>森を はなれることに なったよ。`,`${pn(w)} は 森を はなれるよ。<br>ここからは 見ているだけに なるよ。`)}</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
 // とうひょうの あと の ナレーション（ここは せつめいでは なく おはなしの 見せ場なので、言いきりの 言い方に する）
 //  1まいめは みんな おなじ:「◯◯ が いなくなった 森に、おそろしい よるは…」（ここでは つづくか おわるか だれにも わからない）
 //  ゲームが つづく : 「やってくる。」→ よるへ
@@ -416,7 +416,7 @@ function end(){
  const w=winner(),L=w==="liar",F=S.roles.includes("fox");
  render(`<div class="big">${L?(F?ic("liar")+ic("fox"):ic("liar")):SYM("party")}</div><h1>${L?(F?"じんろうと キツネの かち！":"じんろうの かち！"):"むらびとチームの かち！"}</h1>
  <p>${L?EZ("じんろうが みんなを だましきったよ…","じんろうが さいごまで ばれなかったよ…"):"じんろうを みつけたよ！"}</p>
- ${F?`<p class="sub">${L?ic("fox")+" キツネも じんろうの みかたとして かちだよ！":ic("fox")+" キツネは じんろうの みかただったので まけだよ"}</p>`:""}
+ ${F?`<p class="sub">${L?ic("fox")+" キツネも じんろうの みかたとして<br>かちだよ！":ic("fox")+" キツネは じんろうの みかただったので<br>まけだよ"}</p>`:""}
  <div class="card">${[...Array(S.n).keys()].map(i=>`<div class="row"><span>${pn(i)}</span><span>${ic(S.roles[i])} ${ROLES[S.roles[i]].n}</span></div>`).join("")}</div>
  <button class="btn" data-a="again">もういちど（おなじメンバー）</button><button class="btn sub" data-a="top">さいしょに もどる</button>`);
 }
@@ -429,7 +429,7 @@ const act={
  start:startGame,top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
  peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${SYM("spark")} じんろうじゃないよ</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):S.roles[k]==="squirrel"?pairMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
-  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p class="rd">${eat(r.d)}</p>${x?`<p class="sub rd">${x}</p>`:""}${S.roles[k]==="liar"&&multi()?`<p class="warn rd">じんろうは 1ぴきずつ ひとりを えらべるよ。<br>なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
+  render(`<div class="big">${ic(S.roles[k])}</div><h2>${r.n}</h2><p>${eat(r.d)}</p>${x?`<p class="sub">${x}</p>`:""}${S.roles[k]==="liar"&&multi()?`<p class="warn">じんろうは 1ぴきずつ ひとりを えらべるよ。<br>なかまと おなじ人でも いいよ。</p>`:""}${h}<button class="btn" data-a="hide">${EZ("かくして つぎの人へ","つぎの人へ")}</button>`)},
  hide:()=>reveal(S.k+1),
  turn:nextTurn,
  sel:v=>{S.ch.sel=+v;drawChoose(true)},
@@ -518,7 +518,7 @@ fin("normal",5,"rabbit","むらびとの かち(キツネあり)");fin("normal",
 
 const secs=[...new Set(shots.map(x=>x.sec))];
 document.body.classList.remove("night");
-document.body.innerHTML=`<h1 class="galh">ぜんぶの 場面(いまの 改行)</h1><p class="galn">スマホ(375×812)の大きさ。<b style="color:#e74c3c">赤い点線</b>より下は スクロールしないと 見えない。名前は見本用</p>`+
+document.body.innerHTML=`<h1 class="galh">ぜんぶの 場面(改行を なおした あと)</h1><p class="galn">スマホ(375×812)の大きさ。<b style="color:#e74c3c">赤い点線</b>より下は スクロールしないと 見えない。名前は見本用</p>`+
  secs.map(sc=>`<h2 class="gals">${sc}</h2><div class="gal">${shots.filter(x=>x.sec===sc).map(x=>`<figure><figcaption>${x.t}</figcaption><div class="phone${x.night?" night":""}"><div id="app" class="p0" style="min-height:${Math.max(812,x.tall)}px">${x.h}</div><div class="fold"></div></div></figure>`).join("")}</div>`).join("");
 </script>
 </body>
