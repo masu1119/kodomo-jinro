@@ -333,18 +333,18 @@ function itemLog(i){
  // かんたんモードでは ださない（見つけた ものは その場で 見せるだけ）
  const a=S.mode!=="easy"&&S.items&&S.items[i];if(!a||!a.length)return"";
  return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
-function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>よるが おわったよ</h1><p>みんなで がめんを 見てね。<br>あさが くるよ。</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
+function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>${EZ("よるが あけた。","よるが おわったよ")}</h1><p>みんなで がめんを 見てね。<br>${EZ("あさが くる。","あさが くるよ。")}</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
 function morning(){
  const{kill,guard,kills}=S.acts;let msg;
  // ねらわれた人（10人からは じんろう 1ぴきずつ。おなじ人なら 1人）と、そのうち まもられなかった人
  const tg=multi()?[...new Set(kills||[])]:kill===undefined?[]:[kill],gone=tg.filter(t=>t!==guard);
  gone.forEach(t=>{S.out[t]=true;S.why[t]="n";S.lastOut=t});
  // まもりイヌが まもれたときは、そう つたえる（だれを まもったかは いわない）
- if(!tg.length)msg="ゆうべは、だれも たべられなかったよ。";
- else if(!gone.length)msg=ic("dog")+" ゆうべは まもりイヌの おかげで、<br>だれも たべられなかったよ！";
- else if(gone.length<tg.length)msg=`${pn(gone[0])} が たべられちゃった…<br>${ic("dog")} でも、まもりイヌの おかげで、<br>もう ひとりは たすかったよ！`;
- else msg=`${gone.map(pn).join(" と ")} が たべられちゃった…`;
- render(`<div class="big">${SYM("sun")}</div><h1>あさになったよ</h1><p>${eat(msg)}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
+ if(!tg.length)msg=EZ("ゆうべは、だれも たべられなかった。","ゆうべは、だれも たべられなかったよ。");
+ else if(!gone.length)msg=ic("dog")+" ゆうべは まもりイヌの おかげで、<br>だれも たべられなかった！";
+ else if(gone.length<tg.length)msg=`${pn(gone[0])} が たべられた…<br>${ic("dog")} でも、まもりイヌの おかげで、<br>もう ひとりは たすかった！`;
+ else msg=`${gone.map(pn).join(" と ")} が ${EZ("たべられた","たべられちゃった")}…`;
+ render(`<div class="big">${SYM("sun")}</div><h1>${EZ("あさが きた。","あさになったよ")}</h1><p>${eat(msg)}</p><button class="btn" data-a="afterMorning">つぎへ</button>`);
 }
 function roster(){
  const w={n:0,v:0};
@@ -362,7 +362,7 @@ function discuss(){
  S.tm=setInterval(()=>{t--;const e=document.getElementById("tm");if(!e){clearInterval(S.tm);return}
   const b=document.getElementById("tb");if(b)b.style.width=t/180*100+"%";
   if(t>0){e.textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");return}
-  clearInterval(S.tm);e.innerHTML="じかん<br>だよ！";e.classList.add("up");S.annT=setTimeout(act.vote,4200)},1000);
+  clearInterval(S.tm);e.innerHTML=EZ("じかん<br>だ！","じかん<br>だよ！");e.classList.add("up");S.annT=setTimeout(act.vote,4200)},1000);
 }
 // とうひょうの じゅんばん: すわっている 名前の じゅん（さいごの 人の つぎは さいしょの 人）。
 // はじまりは、さいごに いなくなった人の つぎの 人から。まだ だれも いなくなって いなければ ランダム。
@@ -397,11 +397,11 @@ function tally(){
  if(top.length===1)return result(top[0]);
  // けっかの 画面なので はかり。サイコロは ルーレットの 画面で だす
  // かんたんモードは けっせん とうひょうを しないで、すぐ ルーレット
- if(S.cands||S.mode==="easy"){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>ルーレットで きめるよ。<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
+ if(S.cands||S.mode==="easy"){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>${EZ("ルーレットで きめる。","ルーレットで きめるよ。")}<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
- render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだったよ！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを するよ。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
+ render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだった！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを する。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
 }
-function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">${SYM("tree")}</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${EZ(`${pn(w)} は<br>森を はなれることに なったよ。`,`${pn(w)} は 森を はなれるよ。<br>ここからは 見ているだけに なるよ。`)}</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
+function result(w,nb){S.out[w]=true;S.why[w]="v";S.lastOut=w;S.voted={d:S.day,j:w};render(`<div class="big">${SYM("tree")}</div><h1>${nb?"ルーレットの けっか":"とうひょうの けっか"}</h1>${nb?"":`<div class="card">${S.bars}</div>`}<p>${EZ(`${pn(w)} は<br>森を はなれることに なった。`,`${pn(w)} は 森を はなれるよ。<br>ここからは 見ているだけに なるよ。`)}</p><button class="btn" data-a="afterVote">つぎへ</button>`)}
 // とうひょうの あと の ナレーション（ここは せつめいでは なく おはなしの 見せ場なので、言いきりの 言い方に する）
 //  1まいめは みんな おなじ:「◯◯ が いなくなった 森に、おそろしい よるは…」（ここでは つづくか おわるか だれにも わからない）
 //  ゲームが つづく : 「やってくる。」→ よるへ
@@ -438,8 +438,8 @@ function suspenseEasy(w,A){
 function end(){
  const w=winner(),L=w==="liar",F=S.roles.includes("fox");
  render(`<div class="big">${L?(F?ic("liar")+ic("fox"):ic("liar")):SYM("party")}</div><h1>${L?(F?"じんろうと キツネの かち！":"じんろうの かち！"):"むらびとチームの かち！"}</h1>
- <p>${L?EZ("じんろうが みんなを だましきったよ…","じんろうが さいごまで ばれなかったよ…"):"じんろうを みつけたよ！"}</p>
- ${F?`<p class="sub">${L?ic("fox")+" キツネも じんろうの みかたとして<br>かちだよ！":ic("fox")+" キツネは じんろうの みかただったので<br>まけだよ"}</p>`:""}
+ <p>${L?EZ("じんろうが みんなを だましきった…","じんろうが さいごまで ばれなかったよ…"):EZ("じんろうを みつけだした！","じんろうを みつけたよ！")}</p>
+ ${F?`<p class="sub">${L?ic("fox")+" キツネも じんろうの みかたとして<br>かち！":ic("fox")+" キツネは じんろうの みかただったので<br>まけ。"}</p>`:""}
  <div class="card">${[...Array(S.n).keys()].map(i=>`<div class="row"><span>${pn(i)}</span><span>${ic(S.roles[i])} ${ROLES[S.roles[i]].n}</span></div>`).join("")}</div>
  <button class="btn" data-a="again">もういちど（おなじメンバー）</button><button class="btn sub" data-a="top">さいしょに もどる</button>`);
 }
